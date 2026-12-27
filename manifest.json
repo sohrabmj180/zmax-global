@@ -1,0 +1,13 @@
+{
+  "name": "ZMAX Global",
+  "short_name": "ZMAX",
+  "description": "ZMAX Global Trading Platform",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071225",
+  "theme_color": "#071225",
+  "lang": "fa",
+  "dir": "rtl"
+}
