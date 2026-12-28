@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><meta name="description" content="تقویم اقتصادی هفتگی بازارهای جهانی با ساعت تهران در ZMAX Global">
+<title>تقویم اقتصادی | ZMAX Global</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="economic-calendar.css">
+</head>
+<body class="economic-page">
+<header class="economic-topbar"><a href="index.html" class="economic-back" aria-label="بازگشت به صفحه اصلی">←</a><div><small>ZMAX GLOBAL</small><h1>تقویم اقتصادی</h1></div><span class="economic-top-icon">▦</span></header>
+<main class="economic-main">
+<section class="economic-datebar">
+<div class="economic-range-wrap"><button id="weekRange" class="economic-range" type="button">در حال دریافت تقویم...</button><span class="economic-chevron">⌄</span></div>
+<div class="economic-date-actions"><span class="economic-zone">◉ &nbsp; UTC+03:30 · تهران</span><button id="todayBtn" type="button">امروز</button><button id="prevWeek" type="button" aria-label="هفته قبل">‹</button><button id="nextWeek" type="button" aria-label="هفته بعد">›</button><button id="filterToggle" type="button" aria-label="فیلترها">▽</button></div>
+<div class="economic-filters" id="filterPanel" hidden>
+<label>ارز<select id="currencyFilter"><option value="all">همه ارزها</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option><option>AUD</option><option>CAD</option><option>CHF</option><option>NZD</option><option>CNY</option></select></label>
+<label>اهمیت<select id="impactFilter"><option value="all">همه رویدادها</option><option value="high">زیاد</option><option value="medium">متوسط</option><option value="low">کم و تعطیلات</option></select></label>
+</div>
+</section>
+<section class="economic-highlight" id="highImpactBanner"><span class="highlight-clock">◷</span><b>در حال بررسی رویدادهای مهم...</b><span>—</span><span>›</span></section>
+<nav class="economic-days" id="economicDays" aria-label="انتخاب روز"></nav>
+<section class="economic-events-head"><div><b id="selectedDayTitle">رویدادهای امروز</b><small id="selectedDayCount">در حال بارگذاری...</small></div><span id="calendarUpdated">منبع: Forex Factory</span></section>
+<section class="economic-events" id="economicEvents" aria-live="polite"><div class="economic-loading">در حال دریافت رویدادهای اقتصادی...</div></section>
+<footer class="economic-footer"><div class="economic-legend"><span><i class="impact-high"></i> اهمیت زیاد</span><span><i class="impact-medium"></i> متوسط</span><span><i class="impact-low"></i> کم</span></div><p>منبع داده: Forex Factory · به‌روزرسانی خودکار ساعتی · زمان تمام رویدادها بر اساس تهران است. داده‌های واقعی ممکن است پس از انتشار اولیه تکمیل شوند.</p><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">مشاهده تقویم اصلی Forex Factory ↗</a></footer>
+</main>
+<script src="economic-calendar.js"></script>
+</body></html>
