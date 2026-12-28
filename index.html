@@ -84,20 +84,57 @@
       <div class="ticker-items"><span>GOLD <b>●</b></span><span>EUR/USD <b>●</b></span><span>BTC/USD <b>●</b></span><span>NASDAQ <b>●</b></span><span>ETH/USD <b>●</b></span><span>OIL <b>●</b></span></div>
     </section>
 
-    <section class="section section-wrap" id="markets">
+    <section class="section section-wrap tv-market-section" id="markets">
       <div class="section-heading">
-        <div><div class="eyebrow">MARKET OVERVIEW</div><h2>نبض بازارهای مالی</h2><p>قیمت و تغییرات شش دارایی مهم بازار را با زمان آخرین به‌روزرسانی دنبال کنید.</p></div>
+        <div><div class="eyebrow">TRADINGVIEW MARKET DATA</div><h2>نبض زنده بازارهای مالی</h2><p>نمایش قیمت و تغییرات نمادهای منتخب، مستقیماً در ویجت‌های رسمی TradingView.</p></div>
         <span class="section-index">01 — MARKETS</span>
       </div>
-      <div class="live-market-grid" id="liveMarketGrid" aria-live="polite">
-        <article class="live-market-card" data-market-id="xau"><div class="live-market-top"><span class="live-market-icon gold">Au</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">طلای جهانی</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / اونس</small><span class="live-market-time" data-time>در انتظار داده</span></article>
-        <article class="live-market-card" data-market-id="gold-18k"><div class="live-market-top"><span class="live-market-icon gold">18K</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">طلای ۱۸ عیار</span><strong data-price>در حال دریافت…</strong><small data-unit>تومان / گرم</small><span class="live-market-time" data-time>در انتظار داده</span></article>
-        <article class="live-market-card" data-market-id="usdt"><div class="live-market-top"><span class="live-market-icon">₮</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">تتر</span><strong data-price>در حال دریافت…</strong><small data-unit>تومان</small><span class="live-market-time" data-time>در انتظار داده</span></article>
-        <article class="live-market-card" data-market-id="btc"><div class="live-market-top"><span class="live-market-icon">₿</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">بیت‌کوین</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / USDT</small><span class="live-market-time" data-time>در انتظار داده</span></article>
-        <article class="live-market-card" data-market-id="brent"><div class="live-market-top"><span class="live-market-icon">Br</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">نفت برنت</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / بشکه</small><span class="live-market-time" data-time>در انتظار داده</span></article>
-        <article class="live-market-card" data-market-id="xag"><div class="live-market-top"><span class="live-market-icon">Ag</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">انس نقره</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / اونس</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+      <div class="tv-market-panel">
+        <div class="tv-market-panel-head"><span class="tv-market-kicker">PRECIOUS METALS & ENERGY</span><span class="tv-market-live"><i class="live-dot"></i> اتصال مستقیم TradingView</span></div>
+        <div class="tradingview-widget-container tv-ticker-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+          {
+            "symbols": [
+              {"proName":"OANDA:XAUUSD","title":"طلای جهانی"},
+              {"proName":"OANDA:XAGUSD","title":"انس نقره"},
+              {"proName":"TVC:UKOIL","title":"نفت برنت"},
+              {"proName":"TVC:USOIL","title":"نفت WTI"}
+            ],
+            "showSymbolLogo": true,
+            "colorTheme": "dark",
+            "isTransparent": true,
+            "displayMode": "adaptive",
+            "locale": "en"
+          }
+          </script>
+        </div>
       </div>
-      <div class="market-data-footer"><span id="marketDataStatus"><i class="live-dot"></i> در حال اتصال به داده‌های بازار…</span><span>داده‌ها از طریق سرور ZMAX دریافت می‌شوند · منابع: <a href="https://wallex.ir" target="_blank" rel="noopener noreferrer">والکس</a> و <a href="https://nerkhara.com" target="_blank" rel="noopener noreferrer">NerkhAra (پشتیبان)</a> · دریافت داده از والکس به‌صورت دوره‌ای</span></div>
+      <div class="tv-market-panel">
+        <div class="tv-market-panel-head"><span class="tv-market-kicker">CRYPTO, INDICES & FOREX</span><span class="tv-market-note">قیمت و درصد تغییر روزانه</span></div>
+        <div class="tradingview-widget-container tv-ticker-container">
+          <div class="tradingview-widget-container__widget"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+          {
+            "symbols": [
+              {"proName":"BINANCE:BTCUSDT","title":"بیت‌کوین"},
+              {"proName":"BINANCE:ETHUSDT","title":"اتریوم"},
+              {"proName":"TVC:NDX","title":"نزدک ۱۰۰"},
+              {"proName":"TVC:DJI","title":"داوجونز"},
+              {"proName":"TVC:SPX","title":"S&P 500"},
+              {"proName":"FX:EURUSD","title":"یورو / دلار"},
+              {"proName":"FX:GBPUSD","title":"پوند / دلار"}
+            ],
+            "showSymbolLogo": true,
+            "colorTheme": "dark",
+            "isTransparent": true,
+            "displayMode": "adaptive",
+            "locale": "en"
+          }
+          </script>
+        </div>
+      </div>
+      <p class="tv-market-disclaimer">قیمت‌ها از ویجت‌های رسمی TradingView بارگذاری می‌شوند. نمادهای طلای ۱۸ عیار و تتر به تومان در فهرست نمادهای استاندارد این ویجت‌ها پوشش مستقیم و قابل اتکایی ندارند؛ بنابراین به‌جای نمایش قیمت ساختگی، از این بخش حذف شده‌اند. زمان واقعی یا تأخیری بودن هر نماد به منبع و مجوز داده همان بازار بستگی دارد.</p>
     </section>
 
     <section class="section chart-section" id="chart">
