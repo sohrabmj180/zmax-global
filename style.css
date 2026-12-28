@@ -134,3 +134,24 @@
 .fixed-market-card .tradingview-widget-container__widget{width:100%}
 @media(max-width:680px){.fixed-market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.fixed-market-card{padding:12px 10px;min-height:105px}.fixed-market-name{align-items:flex-start;flex-direction:column;gap:0}.fixed-market-name b{font-size:12px}.fixed-market-name span{font-size:8px}}
 @media(max-width:390px){.fixed-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fixed-market-card{padding:10px 8px}}
+
+
+/* ZMAX economic calendar + verified performance */
+.zmax-calendar-section{padding-top:68px;padding-bottom:68px}
+.zmax-calendar-panel{padding:15px;background:linear-gradient(145deg,#0d1d34,#091629);border:1px solid rgba(231,189,103,.22);border-radius:12px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.16)}
+.zmax-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--gold);font:700 10px 'DM Sans';letter-spacing:1.5px}
+.zmax-calendar-head span:last-child{font:10px 'Vazirmatn';letter-spacing:0;color:#aab6c8}
+.zmax-economic-widget{width:100%;min-height:620px}
+.zmax-calendar-note{font-size:9px;line-height:2;color:#8291a7;margin-top:10px}
+.zmax-performance{margin-top:20px;padding:18px;background:linear-gradient(145deg,#101f36,#0a1729);border:1px solid rgba(231,189,103,.22);border-radius:9px}
+.zmax-performance__title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.zmax-performance__title h4{font-size:15px;margin:0 0 4px;color:#f4f5f8}
+.zmax-performance__title p,.zmax-performance__foot{font-size:10px;line-height:1.9;color:#91a0b5;margin:0}
+.zmax-performance__title>span{font:700 9px 'DM Sans';color:var(--gold);letter-spacing:1px;white-space:nowrap}
+.zmax-performance__grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.zmax-performance__item{padding:11px 7px;background:#0a1729;border:1px solid var(--line);border-radius:6px;text-align:center;min-width:0}
+.zmax-performance__item b{display:block;font:800 20px 'DM Sans';color:var(--gold);direction:ltr}
+.zmax-performance__item span{display:block;font-size:9px;color:#aebbd0;margin-top:4px}
+.zmax-performance__foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:900px){.zmax-performance__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.zmax-calendar-section{padding-top:50px;padding-bottom:50px}.zmax-calendar-panel{padding:9px}.zmax-economic-widget{min-height:600px}.zmax-performance{padding:12px}.zmax-performance__title{flex-direction:column;gap:6px}.zmax-performance__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.zmax-performance__item{padding:10px 5px}.zmax-performance__item b{font-size:18px}.zmax-performance__item span{font-size:8px}.zmax-calendar-head{font-size:9px}}
