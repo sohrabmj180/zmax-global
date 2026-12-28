@@ -1039,10 +1039,10 @@ $('riskPercent').addEventListener('input', calcRisk);
     const p = tehranParts(now);
     const todayUtc = new Date(Date.UTC(p.year, p.month - 1, p.day, 12));
     const weekday = todayUtc.getUTCDay();
-    let daysFromMonday = (weekday + 6) % 7;
-    if (weekday === 0 || weekday === 6) daysFromMonday =  -((weekday === 6) ? 5 : 6);
     const monday = new Date(todayUtc);
-    monday.setUTCDate(monday.getUTCDate() - daysFromMonday);
+    if (weekday === 6) monday.setUTCDate(monday.getUTCDate() + 2);
+    else if (weekday === 0) monday.setUTCDate(monday.getUTCDate() + 1);
+    else monday.setUTCDate(monday.getUTCDate() - ((weekday + 6) % 7));
     return Array.from({ length: 5 }, (_, index) => {
       const date = new Date(monday);
       date.setUTCDate(monday.getUTCDate() + index);
@@ -1110,9 +1110,12 @@ $('riskPercent').addEventListener('input', calcRisk);
       if (!item || !item.date || !currencies.has(String(item.country || '').toUpperCase())) return;
       const time = new Date(item.date);
       if (Number.isNaN(time.getTime())) return;
-      const localDate = new Intl.DateTimeFormat('en-CA', {
+      const localParts = new Intl.DateTimeFormat('en-US', {
         timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
-      }).format(time);
+      }).formatToParts(time);
+      const dateParts = {};
+      localParts.forEach(part => { dateParts[part.type] = part.value; });
+      const localDate = dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
       if (grouped[localDate]) grouped[localDate].push(item);
     });
 
