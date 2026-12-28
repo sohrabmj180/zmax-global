@@ -5,6 +5,7 @@ from pathlib import Path
 
 NERKHARA_URL = "https://nerkhara.com/api/v1/latest.json"
 WALLEX_URL = "https://api.wallex.ir/v1/markets"
+GOLD_SILVER_URL = "https://goldprice.earth/api/price"
 REQUIRED = {"xau", "gold-18k", "usdt", "btc", "brent", "xag"}
 WALLEX_PAIRS = {
     "btc": ("BTCUSDT", "USDT"),
@@ -15,7 +16,7 @@ def get_json(url, source):
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "ZMAX-Global-MarketFeed/2.0",
+            "User-Agent": "ZMAX-Global-MarketFeed/2.1 (market data display)",
             "Accept": "application/json",
         },
     )
@@ -33,7 +34,7 @@ def positive_number(value):
 
 now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-# NerkhAra remains the fallback and supplies gold, silver and Brent.
+# NerkhAra remains fallback for all six instruments and primary source for local 18K gold and Brent.
 payload = get_json(NERKHARA_URL, "NerkhAra")
 items = payload.get("items")
 if not isinstance(items, list):
@@ -49,8 +50,33 @@ for item_id in REQUIRED:
         raise RuntimeError(f"NerkhAra item {item_id} has no valid price or timestamp")
     by_id[item_id]["source"] = "NerkhAra"
 
+# GoldPrice.Earth is a keyless public endpoint for global XAU and XAG spot prices.
+try:
+    metals = get_json(GOLD_SILVER_URL, "GoldPrice.Earth")
+    quote_time = metals.get("updated")
+    quote_is_stale = bool(metals.get("stale"))
+    gold = positive_number(metals.get("spot_usd_oz"))
+    silver = positive_number(metals.get("silver_usd_oz"))
+    if quote_time and not quote_is_stale and gold and silver:
+        for item_id, price, label in (
+            ("xau", gold, "Gold spot USD/troy oz"),
+            ("xag", silver, "Silver spot USD/troy oz"),
+        ):
+            by_id[item_id]["price"] = price
+            by_id[item_id]["unit"] = "USD"
+            by_id[item_id]["updated_utc"] = quote_time
+            by_id[item_id]["stale"] = False
+            by_id[item_id]["source"] = "GoldPrice.Earth"
+            by_id[item_id]["page"] = {"en": "https://goldprice.earth/api/price"}
+            by_id[item_id]["source_label"] = label
+        print("GoldPrice.Earth prices applied: XAU and XAG at", quote_time)
+    else:
+        print("GoldPrice.Earth quote invalid or stale; retaining NerkhAra fallback")
+except Exception as exc:
+    print("GoldPrice.Earth unavailable; retaining NerkhAra fallback:", str(exc))
+
 # Wallex public market data endpoints do not require an API key.
-wallex_ok = False
+wallex_applied = []
 try:
     wallex_payload = get_json(WALLEX_URL, "Wallex")
     result = wallex_payload.get("result", {})
@@ -60,7 +86,6 @@ try:
     if not isinstance(symbols, dict):
         raise RuntimeError("Unexpected Wallex markets response: symbols missing")
 
-    applied = []
     for item_id, (pair, unit) in WALLEX_PAIRS.items():
         market = symbols.get(pair)
         if not isinstance(market, dict):
@@ -76,16 +101,14 @@ try:
         by_id[item_id]["change_pct"] = None
         by_id[item_id]["source"] = "Wallex"
         by_id[item_id]["wallex_symbol"] = pair
-        applied.append(item_id)
-
-    wallex_ok = bool(applied)
-    print("Wallex prices applied:", ", ".join(applied) if applied else "no matching pairs")
+        wallex_applied.append(item_id)
+    print("Wallex prices applied:", ", ".join(wallex_applied) if wallex_applied else "no matching pairs")
 except Exception as exc:
     print("Wallex unavailable; retaining NerkhAra fallback:", str(exc))
 
 output = {
-    "api": "zmax-market-feed/v2",
-    "source": "Wallex + NerkhAra fallback" if wallex_ok else "NerkhAra fallback (Wallex unavailable)",
+    "api": "zmax-market-feed/v3",
+    "source": "Wallex + GoldPrice.Earth + NerkhAra fallback",
     "generated_utc": payload.get("generated_utc"),
     "fetched_utc": now,
     "items": [by_id[item_id] for item_id in sorted(REQUIRED)],
