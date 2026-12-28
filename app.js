@@ -141,7 +141,7 @@ async function loadMarketQuotes() {
 
 function formatMarketTime(value) {
   if (!value) return '—';
-  const normalized = /Z$|[+-]\\d\\d:\\d\\d$/.test(value) ? value : value + 'Z';
+  const normalized = /Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + 'Z';
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return '—';
   return date.toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' });
