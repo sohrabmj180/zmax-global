@@ -1,6 +1,10 @@
 name: Update ZMAX market data
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "market-data.json"
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
