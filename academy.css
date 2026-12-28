@@ -16,3 +16,20 @@
 .player-caption{padding:0 14px 12px;margin:0;color:#8392a6;font-size:10px;line-height:1.9}
 @media(max-width:760px){.lesson-library{padding:17px 12px}.lesson-layout{grid-template-columns:1fr}.lesson-list{grid-template-columns:1fr 1fr;max-height:330px}.lesson-item{grid-template-columns:26px 1fr;gap:6px;padding:9px 7px}.lesson-duration{grid-column:2;font-size:9px}.lesson-name{font-size:10px}.lesson-heading h2{font-size:23px}}
 @media(max-width:380px){.lesson-list{grid-template-columns:1fr}}
+
+.lesson-library{margin-top:48px;padding:26px;background:linear-gradient(145deg,#0d1d33,#091629);border:1px solid var(--line);border-radius:18px}
+.lesson-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.lesson-heading h2{font-size:27px;margin:6px 0}.lesson-heading p{font-size:12px;color:var(--muted);margin:0}
+.official-tag{white-space:nowrap;border:1px solid var(--line);border-radius:30px;padding:6px 12px;color:var(--gold2);font-size:11px}
+.lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lesson-card{display:flex;flex-direction:column;gap:13px;min-width:0;padding:16px;text-decoration:none;color:var(--text);background:linear-gradient(145deg,#142943,#0a1729);border:1px solid rgba(215,182,107,.18);border-radius:12px;transition:transform .18s,border-color .18s,background .18s}
+.lesson-card:hover{transform:translateY(-3px);border-color:var(--gold);background:#172d49}
+.lesson-card-top,.lesson-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lesson-card-number{color:var(--gold);font-size:12px;letter-spacing:1px}
+.lesson-play{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#d7b66b20;color:var(--gold2);font-size:12px}
+.lesson-card strong{font-size:13px;line-height:1.9;min-height:48px}
+.lesson-card-bottom{margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);font-size:10px;color:var(--muted)}
+.lesson-card-bottom span:last-child{color:var(--gold2);white-space:nowrap}
+.lesson-footnote{margin:16px 0 0;color:#8392a6;font-size:10px;line-height:1.9}
+@media(max-width:760px){.lesson-library{padding:18px 13px}.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lesson-card{padding:12px;gap:10px}.lesson-card strong{font-size:11px;min-height:44px}.lesson-card-bottom{font-size:9px}.lesson-heading h2{font-size:23px}}
+@media(max-width:380px){.lesson-grid{grid-template-columns:1fr}.lesson-card strong{min-height:0}}
