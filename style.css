@@ -32,3 +32,14 @@
 .home-course-card-utofx .home-course-copy b{font-size:13px}
 .home-course-card-utofx .home-course-copy em{line-height:1.8}
 @media(max-width:600px){.home-course-card-utofx{flex-basis:88vw;min-height:118px}}
+
+/* Premium academy cover cards */
+.home-course-card-image{position:relative;display:block;flex:0 0 min(390px,86vw);aspect-ratio:16/9;min-height:0;padding:0;overflow:hidden;border-radius:15px;background:#071225;border:1px solid rgba(215,182,107,.24);box-shadow:0 12px 30px #0003}
+.home-course-card-image img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .55s ease}
+.home-course-card-image:hover img{transform:scale(1.045)}
+.home-cover-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,10,21,.96),rgba(3,10,21,.12) 72%,rgba(3,10,21,.06))}
+.home-cover-info{position:absolute;inset:auto 20px 15px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;color:#fff}
+.home-cover-info small{font-size:10px;color:#e4c982;letter-spacing:.3px}
+.home-cover-info b{font-size:17px;font-weight:800}
+.home-cover-info em{font-size:10px;color:#f0d99b;font-style:normal;margin-top:3px}
+@media(max-width:600px){.home-course-card-image{flex-basis:86vw;aspect-ratio:16/9}.home-cover-info{inset:auto 15px 11px}.home-cover-info b{font-size:15px}}
