@@ -100,7 +100,7 @@ renderChartGroup('forex');
 async function loadMarketQuotes() {
   const status = $('marketDataStatus');
   try {
-    const response = await fetch('https://nerkhara.com/api/v1/latest.json?v=' + Date.now(), { cache: 'no-store' });
+    const response = await fetch('./market-data.json?v=' + Date.now(), { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const payload = await response.json();
     const byId = new Map((Array.isArray(payload.items) ? payload.items : []).map(item => [item.id, item]));
@@ -135,7 +135,7 @@ async function loadMarketQuotes() {
     const generated = payload.generated_utc ? formatMarketTime(payload.generated_utc) : '';
     status.innerHTML = '<i class="live-dot"></i> داده‌ها دریافت شد' + (generated ? ' · آخرین دریافت: ' + generated : '');
   } catch (error) {
-    status.textContent = 'اتصال به منبع قیمت برقرار نشد؛ کمی بعد دوباره تلاش می‌کنیم.';
+    status.textContent = 'داده قیمت هنوز روی سرور ZMAX به‌روزرسانی نشده است؛ کمی بعد دوباره تلاش می‌کنیم.';
   }
 }
 
