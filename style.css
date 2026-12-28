@@ -56,3 +56,36 @@
 .home-cover-info em{font-size:10px;color:#f0d99b;font-style:normal;margin-top:3px}
 @media(max-width:850px){.home-academy-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 @media(max-width:480px){.home-academy-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-cover-info{inset:auto 10px 9px}.home-cover-info small{font-size:9px}.home-cover-info b{font-size:12px}.home-cover-info em{font-size:9px}}
+
+
+/* Live market pulse */
+.live-market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.live-market-card{min-width:0;padding:19px 20px;background:linear-gradient(145deg,#10213a,#0a182c);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:5px;transition:border-color .2s,transform .2s}
+.live-market-card:hover{border-color:rgba(231,189,103,.5);transform:translateY(-2px)}
+.live-market-card.is-stale{opacity:.78}
+.live-market-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.live-market-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:#1a2e49;color:#dce5f2;font:800 15px 'DM Sans',sans-serif}
+.live-market-icon.gold{color:var(--gold)}
+.live-market-name{font-size:12px;color:#aebbd0}
+.live-market-card strong{font:800 clamp(18px,2vw,23px) 'DM Sans',sans-serif;direction:ltr;text-align:right;color:#f6f7fa;overflow-wrap:anywhere}
+.live-market-card>small{font-size:10px;color:#8493a9}
+.live-market-change{font:700 10px 'DM Sans';direction:ltr;padding:4px 8px;border-radius:5px;background:#1b2a40}
+.live-market-change.up{color:#37c99a;background:rgba(55,201,154,.1)}
+.live-market-change.down{color:#f07878;background:rgba(240,120,120,.1)}
+.live-market-change.neutral{color:#aebbd0}
+.live-market-time{font-size:9px;color:#718198;margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
+.market-data-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:9px;color:#8392a8}
+.market-data-footer a{color:var(--gold);text-decoration:underline}
+.market-data-footer .live-dot{margin-left:5px}
+.chart-market-tabs{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.chart-market-tab{display:flex;align-items:center;gap:9px;padding:10px 18px;border:1px solid var(--line);border-radius:7px;background:#0d1c32;color:#c8d2e0;cursor:pointer;font-size:12px;transition:.2s}
+.chart-market-tab small{font:9px 'DM Sans';color:#7889a2;direction:ltr}
+.chart-market-tab.active,.chart-market-tab:hover{border-color:rgba(231,189,103,.7);background:#172a44;color:var(--gold)}
+.chart-symbol-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:17px}
+.chart-symbol{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:right;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:#102039;color:#dce3ed;cursor:pointer;transition:.18s}
+.chart-symbol span{font-size:10px;color:#aebbd0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-symbol b{font:700 11px 'DM Sans';direction:ltr;color:#f3f5f8}
+.chart-symbol:hover,.chart-symbol.active{border-color:var(--gold);background:#1a2d47}
+.chart-symbol.active b{color:var(--gold)}
+@media(max-width:900px){.live-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-symbol-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.live-market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.live-market-card{padding:13px 11px;border-radius:8px}.live-market-icon{width:32px;height:32px;font-size:13px}.live-market-card strong{font-size:16px}.live-market-name{font-size:10px}.live-market-card>small{font-size:9px}.live-market-time{font-size:8px}.market-data-footer{font-size:8px}.chart-market-tabs{gap:6px}.chart-market-tab{flex:1;justify-content:center;padding:9px 7px;font-size:11px}.chart-market-tab small{font-size:8px}.chart-symbol-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chart-symbol{padding:8px 7px}.chart-symbol span{font-size:9px}.chart-symbol b{font-size:10px}}
