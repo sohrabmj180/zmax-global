@@ -42,6 +42,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "Market data has not changed."
           else
+            git stash push -m "zmax-market-data" -- market-data.json
+            git pull --rebase origin main
+            git stash pop
+            git add market-data.json
             git commit -m "Update market data feed"
             git push
           fi
