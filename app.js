@@ -1010,3 +1010,157 @@ $('riskPercent').addEventListener('input', calcRisk);
   setInterval(refreshFeed, REFRESH_MS);
 
 })();
+
+
+/* ZMAX weekly economic calendar: public Forex Factory feed, rendered in Tehran time */
+(function initZmaxEconomicCalendar() {
+  const root = document.getElementById('zmaxEconomicCalendar');
+  if (!root) return;
+
+  const rangeNode = document.getElementById('zmaxCalendarRange');
+  const updatedNode = document.getElementById('zmaxCalendarUpdated');
+  const FEED_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+  const CACHE_KEY = 'zmax-economic-calendar-v1';
+  const CACHE_MAX_AGE = 55 * 60 * 1000;
+  const TZ = 'Asia/Tehran';
+  const currencies = new Set(['USD','EUR','GBP','JPY','AUD','CAD','CHF','NZD','CNY']);
+
+  function tehranParts(date) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(date);
+    const out = {};
+    parts.forEach(part => { out[part.type] = part.value; });
+    return { year: Number(out.year), month: Number(out.month), day: Number(out.day) };
+  }
+
+  function getWeekDates() {
+    const now = new Date();
+    const p = tehranParts(now);
+    const todayUtc = new Date(Date.UTC(p.year, p.month - 1, p.day, 12));
+    const weekday = todayUtc.getUTCDay();
+    let daysFromMonday = (weekday + 6) % 7;
+    if (weekday === 0 || weekday === 6) daysFromMonday =  -((weekday === 6) ? 5 : 6);
+    const monday = new Date(todayUtc);
+    monday.setUTCDate(monday.getUTCDate() - daysFromMonday);
+    return Array.from({ length: 5 }, (_, index) => {
+      const date = new Date(monday);
+      date.setUTCDate(monday.getUTCDate() + index);
+      return date.toISOString().slice(0, 10);
+    });
+  }
+
+  function escapeText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+  }
+
+  function formatTehranTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return new Intl.DateTimeFormat('fa-IR', {
+      timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).format(date);
+  }
+
+  function formatDay(dateKey) {
+    const date = new Date(dateKey + 'T12:00:00Z');
+    return {
+      weekday: new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, weekday: 'long' }).format(date),
+      date: new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, day: 'numeric', month: 'long' }).format(date)
+    };
+  }
+
+  function impactInfo(impact) {
+    const value = String(impact || '').toLowerCase();
+    if (value === 'high') return { key: 'high', label: 'اهمیت زیاد' };
+    if (value === 'medium') return { key: 'medium', label: 'اهمیت متوسط' };
+    if (value === 'holiday') return { key: 'low', label: 'تعطیلی بازار' };
+    return { key: 'low', label: 'اهمیت کم' };
+  }
+
+  function eventCard(item) {
+    const impact = impactInfo(item.impact);
+    const title = escapeText(item.title || 'رویداد اقتصادی');
+    const currency = escapeText(item.country || '');
+    const values = [];
+    if (item.forecast) values.push('<span>پیش‌بینی: ' + escapeText(item.forecast) + '</span>');
+    if (item.previous) values.push('<span>قبلی: ' + escapeText(item.previous) + '</span>');
+    return '<article class="zmax-event-card impact-' + impact.key + '">' +
+      '<div class="zmax-event-meta"><time class="zmax-event-time">' + formatTehranTime(item.date) + '</time>' +
+      '<span class="zmax-event-currency">' + currency + '</span></div>' +
+      '<div class="zmax-event-title">' + title + '</div>' +
+      '<div class="zmax-event-impact"><i class="impact-dot ' + impact.key + '"></i>' + impact.label + '</div>' +
+      (values.length ? '<div class="zmax-event-values">' + values.join('') + '</div>' : '') +
+      '</article>';
+  }
+
+  function render(events, dates) {
+    const start = dates[0];
+    const end = dates[4];
+    rangeNode.textContent = 'برنامه هفته: ' +
+      new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, day: 'numeric', month: 'long' }).format(new Date(start + 'T12:00:00Z')) +
+      ' تا ' +
+      new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(end + 'T12:00:00Z'));
+
+    const grouped = {};
+    dates.forEach(date => { grouped[date] = []; });
+    events.forEach(item => {
+      if (!item || !item.date || !currencies.has(String(item.country || '').toUpperCase())) return;
+      const time = new Date(item.date);
+      if (Number.isNaN(time.getTime())) return;
+      const localDate = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(time);
+      if (grouped[localDate]) grouped[localDate].push(item);
+    });
+
+    root.innerHTML = dates.map(date => {
+      const day = formatDay(date);
+      const dayEvents = grouped[date].sort((a,b) => new Date(a.date) - new Date(b.date));
+      return '<section class="zmax-day-column"><header class="zmax-day-head"><b>' +
+        escapeText(day.weekday) + '</b><span>' + escapeText(day.date) + '</span></header>' +
+        '<div class="zmax-day-events">' +
+        (dayEvents.length ? dayEvents.map(eventCard).join('') : '<div class="zmax-day-empty">خبر زمان‌بندی‌شده‌ای ثبت نشده</div>') +
+        '</div></section>';
+    }).join('');
+  }
+
+  async function loadCalendar() {
+    const dates = getWeekDates();
+    try {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) {}
+      let events = cached && Array.isArray(cached.events) ? cached.events : null;
+      let fetchedAt = cached && cached.fetchedAt ? cached.fetchedAt : 0;
+
+      if (!events || Date.now() - fetchedAt > CACHE_MAX_AGE) {
+        const response = await fetch(FEED_URL, { headers: { 'Accept': 'application/json' } });
+        if (!response.ok) throw new Error('Calendar feed unavailable: ' + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Invalid calendar response');
+        events = data;
+        fetchedAt = Date.now();
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ events, fetchedAt })); } catch (_) {}
+      }
+
+      render(events, dates);
+      updatedNode.textContent = 'منطقه زمانی: تهران · آخرین دریافت: ' +
+        new Intl.DateTimeFormat('fa-IR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(fetchedAt));
+    } catch (error) {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) {}
+      if (cached && Array.isArray(cached.events)) {
+        render(cached.events, dates);
+        updatedNode.textContent = 'منطقه زمانی: تهران · نمایش آخرین داده ذخیره‌شده';
+      } else {
+        root.innerHTML = '<div class="zmax-calendar-error">دریافت خودکار تقویم در حال حاضر ممکن نشد. برای دیدن آخرین رویدادها از <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">تقویم رسمی Forex Factory</a> استفاده کنید.</div>';
+        updatedNode.textContent = 'منطقه زمانی نمایش سایت: تهران';
+      }
+    }
+  }
+
+  loadCalendar();
+  window.setInterval(loadCalendar, 60 * 60 * 1000);
+})();
