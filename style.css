@@ -155,3 +155,41 @@
 .zmax-performance__foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:900px){.zmax-performance__grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.zmax-calendar-section{padding-top:50px;padding-bottom:50px}.zmax-calendar-panel{padding:9px}.zmax-economic-widget{min-height:600px}.zmax-performance{padding:12px}.zmax-performance__title{flex-direction:column;gap:6px}.zmax-performance__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.zmax-performance__item{padding:10px 5px}.zmax-performance__item b{font-size:18px}.zmax-performance__item span{font-size:8px}.zmax-calendar-head{font-size:9px}}
+
+
+/* ZMAX weekly economic calendar — Tehran time */
+.zmax-calendar-section{padding-top:68px;padding-bottom:68px}
+.zmax-calendar-panel{padding:16px;background:linear-gradient(145deg,#0d1d34,#091629);border:1px solid rgba(231,189,103,.22);border-radius:12px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.16)}
+.zmax-calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;color:var(--gold);font:700 10px 'DM Sans';letter-spacing:1.3px}
+.zmax-calendar-head span:last-child{font:10px 'Vazirmatn';letter-spacing:0;color:#aab6c8}
+.zmax-calendar-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;margin-bottom:13px;background:#091629;border:1px solid var(--line);border-radius:8px}
+.zmax-calendar-toolbar b{display:block;color:#f5f6fa;font-size:12px}
+.zmax-calendar-toolbar small{display:block;color:#899ab1;font-size:9px;margin-top:3px}
+.zmax-calendar-toolbar a{font-size:10px;color:var(--gold);white-space:nowrap}
+.zmax-week-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;direction:rtl;align-items:stretch}
+.zmax-day-column{min-width:0;background:rgba(6,17,32,.68);border:1px solid rgba(151,169,194,.16);border-radius:8px;overflow:hidden}
+.zmax-day-head{padding:12px 8px;text-align:center;background:linear-gradient(180deg,rgba(231,189,103,.13),rgba(231,189,103,.035));border-bottom:1px solid rgba(231,189,103,.2)}
+.zmax-day-head b{display:block;color:#f4d28e;font-size:12px}
+.zmax-day-head span{display:block;color:#91a0b5;font-size:9px;margin-top:3px}
+.zmax-day-events{padding:8px;display:flex;flex-direction:column;gap:7px;min-height:125px}
+.zmax-event-card{padding:9px 8px;background:#10213a;border:1px solid rgba(151,169,194,.13);border-right:2px solid #718096;border-radius:6px;min-width:0}
+.zmax-event-card.impact-high{border-right-color:#e46b72}
+.zmax-event-card.impact-medium{border-right-color:#d7a94f}
+.zmax-event-card.impact-low{border-right-color:#6d9bc8}
+.zmax-event-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px}
+.zmax-event-time{font:700 11px 'DM Sans';direction:ltr;color:#f1d18f}
+.zmax-event-currency{font:700 9px 'DM Sans';direction:ltr;color:#b8c5d8;background:#1a304d;padding:2px 5px;border-radius:3px}
+.zmax-event-title{font-size:10px;line-height:1.8;color:#edf1f7;overflow-wrap:anywhere}
+.zmax-event-impact{display:flex;align-items:center;gap:4px;margin-top:6px;color:#8fa0b7;font-size:8px}
+.impact-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6d9bc8}
+.impact-dot.high{background:#e46b72}.impact-dot.medium{background:#d7a94f}.impact-dot.low{background:#6d9bc8}
+.zmax-event-values{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.zmax-event-values span{font-size:8px;color:#aab8cb;background:#0a1729;border-radius:3px;padding:2px 4px;direction:ltr}
+.zmax-day-empty{font-size:9px;color:#6f8199;text-align:center;padding:24px 4px}
+.zmax-calendar-loading,.zmax-calendar-error{grid-column:1/-1;padding:28px 12px;text-align:center;color:#aab6c8;font-size:11px;line-height:2}
+.zmax-calendar-error a{color:var(--gold);text-decoration:underline}
+.zmax-calendar-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 4px 0;color:#91a0b5;font-size:9px}
+.zmax-calendar-legend span{display:flex;align-items:center;gap:5px}
+.zmax-calendar-note{font-size:9px;line-height:2;color:#8291a7;margin-top:10px}
+@media(max-width:900px){.zmax-week-grid{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto;padding-bottom:5px;scroll-snap-type:x proximity}.zmax-day-column{scroll-snap-align:start}}
+@media(max-width:600px){.zmax-calendar-section{padding-top:50px;padding-bottom:50px}.zmax-calendar-panel{padding:10px}.zmax-calendar-head{align-items:flex-start;flex-direction:column;gap:5px}.zmax-calendar-toolbar{padding:9px;align-items:flex-start}.zmax-week-grid{grid-template-columns:repeat(5,minmax(165px,1fr));gap:7px}.zmax-day-head{padding:10px 6px}.zmax-day-events{padding:6px;min-height:105px}.zmax-event-card{padding:8px 6px}.zmax-calendar-legend{gap:9px}.zmax-calendar-note{font-size:9px}}
