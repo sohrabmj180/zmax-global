@@ -55,9 +55,16 @@ try:
     metals = get_json(GOLD_SILVER_URL, "GoldPrice.Earth")
     quote_time = metals.get("updated")
     quote_is_stale = bool(metals.get("stale"))
+    quote_age_ok = False
+    if quote_time:
+        try:
+            parsed_quote_time = datetime.fromisoformat(quote_time.replace("Z", "+00:00"))
+            quote_age_ok = (datetime.now(timezone.utc) - parsed_quote_time).total_seconds() <= 900
+        except (TypeError, ValueError):
+            quote_age_ok = False
     gold = positive_number(metals.get("spot_usd_oz"))
     silver = positive_number(metals.get("silver_usd_oz"))
-    if quote_time and not quote_is_stale and gold and silver:
+    if quote_time and quote_age_ok and not quote_is_stale and gold and silver:
         for item_id, price, label in (
             ("xau", gold, "Gold spot USD/troy oz"),
             ("xag", silver, "Silver spot USD/troy oz"),
@@ -71,7 +78,7 @@ try:
             by_id[item_id]["source_label"] = label
         print("GoldPrice.Earth prices applied: XAU and XAG at", quote_time)
     else:
-        print("GoldPrice.Earth quote invalid or stale; retaining NerkhAra fallback")
+        print("GoldPrice.Earth quote invalid, stale, or older than 15 minutes; retaining NerkhAra fallback")
 except Exception as exc:
     print("GoldPrice.Earth unavailable; retaining NerkhAra fallback:", str(exc))
 
