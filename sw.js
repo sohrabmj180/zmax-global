@@ -1,11 +1,14 @@
-const CACHE_NAME = "zmax-global-v2";
+const CACHE_NAME = "zmax-global-v3";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./journal.html",
+  "./journal.css",
+  "./journal.js"
 ];
 
 self.addEventListener("install", (event) => {
