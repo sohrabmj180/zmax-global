@@ -110,3 +110,14 @@
   .chart-toolbar select{min-width:0;width:48%;max-width:48%;padding:7px 5px;font-size:10px}
   .chart-frame{height:420px}
 }
+
+/* TradingView market widgets */
+.tv-market-section{padding-top:76px}
+.tv-market-panel{background:linear-gradient(145deg,#0d1d34,#091629);border:1px solid rgba(231,189,103,.2);border-radius:12px;padding:16px 18px;margin:14px 0;box-shadow:0 12px 35px rgba(0,0,0,.16);overflow:hidden}
+.tv-market-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.tv-market-kicker{font:700 10px 'DM Sans',sans-serif;letter-spacing:1.7px;color:var(--gold);direction:ltr}
+.tv-market-live,.tv-market-note{font-size:10px;color:#aab6c8;display:flex;align-items:center;gap:7px}
+.tv-ticker-container{width:100%;min-height:48px}
+.tv-ticker-container .tradingview-widget-container__widget{width:100%}
+.tv-market-disclaimer{font-size:10px;color:#8796ab;line-height:2;margin:12px 2px 0}
+@media(max-width:600px){.tv-market-section{padding-top:54px}.tv-market-panel{padding:13px 10px;border-radius:9px}.tv-market-panel-head{align-items:flex-start;flex-direction:column;gap:4px}.tv-market-kicker{font-size:9px}.tv-ticker-container{min-height:58px}}
