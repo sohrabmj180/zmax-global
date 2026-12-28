@@ -28,6 +28,14 @@ const chartGroups = {
     ['ADAUSDT','کاردانو','BINANCE:ADAUSDT'],['DOGEUSDT','دوج‌کوین','BINANCE:DOGEUSDT'],
     ['TRXUSDT','ترون','BINANCE:TRXUSDT'],['LTCUSDT','لایت‌کوین','BINANCE:LTCUSDT'],
     ['BCHUSDT','بیت‌کوین‌کش','BINANCE:BCHUSDT'],['TONUSDT','تون‌کوین','BINANCE:TONUSDT']
+  ],
+  stocks: [
+    ['AAPL','اپل','NASDAQ:AAPL'],['MSFT','مایکروسافت','NASDAQ:MSFT'],
+    ['NVDA','انویدیا','NASDAQ:NVDA'],['AMZN','آمازون','NASDAQ:AMZN'],
+    ['GOOGL','آلفابت (گوگل)','NASDAQ:GOOGL'],['META','متا','NASDAQ:META'],
+    ['TSLA','تسلا','NASDAQ:TSLA'],['AVGO','برودکام','NASDAQ:AVGO'],
+    ['JPM','جی‌پی مورگان','NYSE:JPM'],['WMT','والمارت','NASDAQ:WMT'],
+    ['NFLX','نتفلیکس','NASDAQ:NFLX'],['AMD','ای‌ام‌دی','NASDAQ:AMD']
   ]
 };
 
@@ -55,9 +63,6 @@ function chooseChartSymbol(symbol) {
   if (!item) return;
   activeSymbol = item[2];
   $('symbolSelect').value = activeSymbol;
-  $('chartSymbolGrid').querySelectorAll('.chart-symbol').forEach(button => {
-    button.classList.toggle('active', button.dataset.symbol === activeSymbol);
-  });
   loadChart(activeSymbol);
 }
 
@@ -71,20 +76,13 @@ function renderChartGroup(group) {
   });
   const grid = $('chartSymbolGrid');
   const select = $('symbolSelect');
-  grid.innerHTML = '';
+  if (grid) grid.innerHTML = '';
   select.innerHTML = '';
   chartGroups[group].forEach(item => {
     const option = document.createElement('option');
     option.value = item[2];
     option.textContent = item[1] + ' · ' + item[0];
     select.appendChild(option);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chart-symbol';
-    button.dataset.symbol = item[2];
-    button.innerHTML = '<span>' + item[1] + '</span><b>' + item[0] + '</b>';
-    button.addEventListener('click', () => chooseChartSymbol(item[2]));
-    grid.appendChild(button);
   });
   const preferred = chartGroups[group].some(x => x[2] === activeSymbol)
     ? activeSymbol : chartGroups[group][0][2];
