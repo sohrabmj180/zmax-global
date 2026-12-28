@@ -25,3 +25,10 @@
 .home-course-copy em{font-style:normal;font-size:10px;color:var(--muted)}
 .home-course-arrow{margin-right:auto;color:var(--gold);font-size:20px}
 @media(max-width:600px){.home-academy{padding-top:25px;padding-bottom:28px}.home-academy-heading{align-items:flex-start}.home-academy-heading h2{font-size:21px}.home-academy-heading p{max-width:230px}.home-course-card{flex-basis:88vw;min-height:100px;padding:13px}.home-course-copy b{font-size:13px}.home-course-copy em{font-size:9px}}
+
+/* UtoFX course card on homepage */
+.home-course-card-utofx{flex-basis:min(420px,88vw);min-height:132px;border-radius:12px}
+.home-course-card-utofx .home-course-icon{border-radius:10px;font:800 23px 'DM Sans';letter-spacing:-1px}
+.home-course-card-utofx .home-course-copy b{font-size:13px}
+.home-course-card-utofx .home-course-copy em{line-height:1.8}
+@media(max-width:600px){.home-course-card-utofx{flex-basis:88vw;min-height:118px}}
