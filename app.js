@@ -282,6 +282,7 @@ $('riskPercent').addEventListener('input', calcRisk);
     '.zmax-feed__head p{font-size:10px;color:var(--muted);margin:3px 0 0}',
     '.zmax-feed__sync{font-size:10px;color:var(--muted)}',
     '.zmax-feed__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}',
+    '.zmax-live-signals{margin:18px 0 22px}.zmax-live-signals__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.zmax-live-signals__head h4{font-size:16px;margin:0;color:#f4f5f8}.zmax-live-signals__head p{font-size:10px;color:var(--muted);margin:3px 0 0}.zmax-live-count{font-size:10px;color:var(--green);background:rgba(55,201,154,.1);padding:5px 10px;border-radius:30px}.zmax-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zmax-live-card{background:linear-gradient(145deg,#102039,#0b1729);border:1px solid var(--line);border-radius:10px;padding:15px;min-width:0}.zmax-live-card.buy{border-top:2px solid var(--green)}.zmax-live-card.sell{border-top:2px solid var(--red)}.zmax-live-card__top{display:flex;align-items:center;justify-content:space-between}.zmax-live-symbol{display:block;font:800 17px DM Sans;direction:ltr;color:#fff}.zmax-live-card__top small{display:block;color:var(--muted);font-size:9px}.zmax-live-side{font-size:11px;padding:4px 12px;border-radius:20px}.zmax-live-side.buy{color:var(--green);background:rgba(55,201,154,.12)}.zmax-live-side.sell{color:var(--red);background:rgba(240,120,120,.12)}.zmax-live-status{display:flex;align-items:center;gap:7px;color:#d7e0ec;font-size:10px;margin:13px 0}.zmax-live-status i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}.zmax-live-status time{margin-right:auto;color:#8998ad;font:10px DM Sans;direction:ltr}.zmax-live-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.zmax-live-prices>div{background:rgba(255,255,255,.045);padding:8px 6px;border-radius:6px;text-align:center;min-width:0}.zmax-live-prices small{display:block;color:#91a0b5;font-size:9px}.zmax-live-prices b{display:block;color:#f2f4f7;font:700 13px DM Sans;direction:ltr;overflow-wrap:anywhere}.zmax-live-prices .sl-value{color:var(--red)}.zmax-live-targets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}.zmax-live-target{border:1px solid rgba(255,255,255,.07);border-radius:6px;padding:8px 5px;text-align:center}.zmax-live-target small{display:block;color:#9aa8bc;font:700 9px DM Sans}.zmax-live-target b{display:block;color:#f3f5f8;font:700 12px DM Sans;direction:ltr}.zmax-live-target span{display:block;font-size:8px;color:#8998ad}.zmax-live-target.hit{border-color:rgba(55,201,154,.45);background:rgba(55,201,154,.07)}.zmax-live-target.hit b,.zmax-live-target.hit span{color:var(--green)}.zmax-live-source{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:9px;color:#8291a7}.zmax-live-empty{padding:18px;background:rgba(255,255,255,.025);border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:11px;text-align:center;line-height:2}',
     '.zmax-feed__card{background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:15px;min-width:0}',
     '.zmax-feed__card.is-error{border-color:rgba(240,120,120,.45)}',
     '.zmax-feed__card.is-warn{border-color:rgba(231,189,103,.4)}',
@@ -297,7 +298,7 @@ $('riskPercent').addEventListener('input', calcRisk);
     '.zmax-feed__detail{font-size:10px;color:var(--muted);margin:10px 0 0;line-height:1.9;overflow-wrap:anywhere}',
     '.zmax-feed__detail strong{color:#dce2eb;font-weight:600}',
     '.zmax-feed__legend{font-size:10px;color:var(--muted);margin-top:12px;line-height:1.9}',
-    '@media(max-width:900px){.zmax-feed__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '@media(max-width:900px){.zmax-feed__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zmax-live-grid{grid-template-columns:1fr}}',
     '@media(max-width:390px){.zmax-feed__grid{grid-template-columns:1fr}.zmax-feed__head h3{font-size:15px}}'
   ].join('');
 
@@ -925,6 +926,36 @@ $('riskPercent').addEventListener('input', calcRisk);
       '</p></article>';
   }
 
+  function renderLiveSignalCards(markets) {
+    const signals = markets.flatMap(market => market.liveSignals.map(signal => ({ market, signal })));
+    if (!signals.length) return '<section class="zmax-live-signals"><div class="zmax-live-signals__head"><div><h4>سیگنال‌های فعال</h4><p>فقط سیگنال‌های معتبر و تازه نمایش داده می‌شوند.</p></div><span class="zmax-live-count">۰ فعال</span></div><div class="zmax-live-empty">در حال حاضر سیگنال فعال و تازه‌ای برای نمایش وجود ندارد. وضعیت بازار و آخرین زمان دریافت اطلاعات را در کارت‌های پایین بررسی کنید.</div></section>';
+    const cards = signals.map(({market, signal}) => {
+      const sell = signal.side === 'SELL', side = sell ? 'فروش' : 'خرید', direction = sell ? 'sell' : 'buy';
+      const entry = Number(signal.order), sl = Number(signal.sl);
+      const targets = Array.isArray(signal.tps) ? signal.tps : [];
+      const tpHit = Math.max(0, parseInt(signal.tp_hit || '0', 10) || 0);
+      const validEntry = Number.isFinite(entry), validSl = Number.isFinite(sl);
+      const risk = validEntry && validSl ? (sell ? sl - entry : entry - sl) : NaN;
+      const firstTarget = Number(targets[0]);
+      const reward = validEntry && Number.isFinite(firstTarget) ? (sell ? entry - firstTarget : firstTarget - entry) : NaN;
+      const rr = risk > 0 && reward > 0 ? '1 : ' + (reward / risk).toFixed(2) : '—';
+      const state = signal.status === 'PENDING' ? 'در انتظار ورود' : (tpHit ? 'رسیده به هدف ' + tpHit : 'ورود فعال');
+      const stamp = signal.created || signal.entry_time || market.latestSignalTime;
+      const time = stamp ? formatDate(stamp) : '—';
+      const targetHtml = [0,1,2].map(i => {
+        const val = targets[i], hit = tpHit >= i + 1;
+        return '<div class="zmax-live-target ' + (hit ? 'hit' : '') + '"><small>TP' + (i+1) + '</small><b>' + (val != null && val !== '' ? escapeHtml(formatPrice(val)) : '—') + '</b><span>' + (hit ? 'تحقق یافت' : 'در انتظار') + '</span></div>';
+      }).join('');
+      return '<article class="zmax-live-card ' + direction + '">' +
+        '<div class="zmax-live-card__top"><div><span class="zmax-live-symbol">' + escapeHtml(market.config.symbol) + '</span><small>' + escapeHtml(market.config.name) + ' · ' + escapeHtml(signal.timeframe || '—') + '</small></div><span class="zmax-live-side ' + direction + '">' + side + '</span></div>' +
+        '<div class="zmax-live-status"><i></i>' + escapeHtml(state) + '<time>' + escapeHtml(time) + '</time></div>' +
+        '<div class="zmax-live-prices"><div><small>نقطه ورود</small><b>' + escapeHtml(validEntry ? formatPrice(entry) : '—') + '</b></div><div><small>حد ضرر</small><b class="sl-value">' + escapeHtml(validSl ? formatPrice(sl) : '—') + '</b></div><div><small>ریسک به بازده</small><b>' + rr + '</b></div></div>' +
+        '<div class="zmax-live-targets">' + targetHtml + '</div>' +
+        '<div class="zmax-live-source">منبع: ' + escapeHtml(signal.source || 'ربات تحلیلگر') + ' · بروزرسانی خودکار هر ۶۰ ثانیه</div></article>';
+    }).join('');
+    return '<section class="zmax-live-signals"><div class="zmax-live-signals__head"><div><h4>سیگنال‌های فعال</h4><p>جزئیات ورود، حد ضرر، اهداف و وضعیت تحقق هر هدف</p></div><span class="zmax-live-count">' + signals.length + ' فعال</span></div><div class="zmax-live-grid">' + cards + '</div></section>';
+  }
+
   let isLoading = false;
 
   async function refreshFeed() {
@@ -965,6 +996,7 @@ $('riskPercent').addEventListener('input', calcRisk);
 
         '</div></div>' +
 
+        renderLiveSignalCards(results) +
         '<div class="zmax-feed__grid">' +
         results.map(renderCard).join('') +
         '</div>' +
