@@ -77,65 +77,27 @@
           <img src="https://www.chartguys.com/templates/yootheme/cache/c5/trading-with-order-flow-c5848350.webp" alt="کاور حرفه‌ای دوره پرایس اکشن سعید خاکستر"><span class="home-cover-shade"></span><span class="home-cover-info"><small>۱۲ جلسه · سعید خاکستر</small><b>پرایس اکشن پیشرفته</b><em>مشاهده دوره ↗</em></span>
         </a>
       </div>
-    </section>
-
-    <section class="ticker-strip" aria-label="نمادهای بازار">
-      <div class="ticker-label">MARKET WATCH</div>
-      <div class="ticker-items"><span>GOLD <b>●</b></span><span>EUR/USD <b>●</b></span><span>BTC/USD <b>●</b></span><span>NASDAQ <b>●</b></span><span>ETH/USD <b>●</b></span><span>OIL <b>●</b></span></div>
-    </section>
-
-    <section class="section section-wrap tv-market-section" id="markets">
+    </section><section class="section section-wrap tv-market-section" id="markets">
       <div class="section-heading">
-        <div><div class="eyebrow">TRADINGVIEW MARKET DATA</div><h2>نبض زنده بازارهای مالی</h2><p>نمایش قیمت و تغییرات نمادهای منتخب، مستقیماً در ویجت‌های رسمی TradingView.</p></div>
+        <div><div class="eyebrow">TRADINGVIEW MARKET DATA</div><h2>نبض زنده بازارهای مالی</h2><p>شش نماد منتخب؛ ثابت، مرتب و بدون حرکت چرخشی.</p></div>
         <span class="section-index">01 — MARKETS</span>
       </div>
-      <div class="tv-market-panel">
-        <div class="tv-market-panel-head"><span class="tv-market-kicker">PRECIOUS METALS & ENERGY</span><span class="tv-market-live"><i class="live-dot"></i> اتصال مستقیم TradingView</span></div>
-        <div class="tradingview-widget-container tv-ticker-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-          {
-            "symbols": [
-              {"proName":"OANDA:XAUUSD","title":"طلای جهانی"},
-              {"proName":"OANDA:XAGUSD","title":"انس نقره"},
-              {"proName":"TVC:UKOIL","title":"نفت برنت"},
-              {"proName":"TVC:USOIL","title":"نفت WTI"}
-            ],
-            "showSymbolLogo": true,
-            "colorTheme": "dark",
-            "isTransparent": true,
-            "displayMode": "adaptive",
-            "locale": "en"
-          }
-          </script>
+      <div class="tv-market-panel fixed-market-panel">
+        <div class="tv-market-panel-head"><span class="tv-market-kicker">METALS & ENERGY</span><span class="tv-market-live"><i class="live-dot"></i> TradingView</span></div>
+        <div class="fixed-market-grid">
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>نقره</b><span>Silver · XAG/USD</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAGUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>انس جهانی طلا</b><span>Gold · XAU/USD</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"OANDA:XAUUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>نفت برنت</b><span>Brent Crude · UKOIL</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"TVC:UKOIL","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
         </div>
       </div>
-      <div class="tv-market-panel">
-        <div class="tv-market-panel-head"><span class="tv-market-kicker">CRYPTO, INDICES & FOREX</span><span class="tv-market-note">قیمت و درصد تغییر روزانه</span></div>
-        <div class="tradingview-widget-container tv-ticker-container">
-          <div class="tradingview-widget-container__widget"></div>
-          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-          {
-            "symbols": [
-              {"proName":"BINANCE:BTCUSDT","title":"بیت‌کوین"},
-              {"proName":"BINANCE:ETHUSDT","title":"اتریوم"},
-              {"proName":"CRYPTO:USDTUSD","title":"تتر / دلار"},
-              {"proName":"TVC:NDX","title":"نزدک ۱۰۰"},
-              {"proName":"TVC:DJI","title":"داوجونز"},
-              {"proName":"TVC:SPX","title":"S&P 500"},
-              {"proName":"FX:EURUSD","title":"یورو / دلار"},
-              {"proName":"FX:GBPUSD","title":"پوند / دلار"}
-            ],
-            "showSymbolLogo": true,
-            "colorTheme": "dark",
-            "isTransparent": true,
-            "displayMode": "adaptive",
-            "locale": "en"
-          }
-          </script>
+      <div class="tv-market-panel fixed-market-panel">
+        <div class="tv-market-panel-head"><span class="tv-market-kicker">CRYPTO & INDICES</span><span class="tv-market-note">قیمت و درصد تغییر روزانه</span></div>
+        <div class="fixed-market-grid">
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>بیت‌کوین</b><span>Bitcoin · BTC/USDT</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"BINANCE:BTCUSDT","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>نزدک ۱۰۰</b><span>Nasdaq 100 · NDX</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"TVC:NDX","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
+          <article class="fixed-market-card"><div class="fixed-market-name"><b>تتر به دلار</b><span>Tether · USDT/USD</span></div><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js" async>{"symbol":"CRYPTO:USDTUSD","width":"100%","colorTheme":"dark","isTransparent":true,"locale":"en"}</script></div></article>
         </div>
       </div>
-      <p class="tv-market-disclaimer">قیمت‌ها از ویجت‌های رسمی TradingView بارگذاری می‌شوند. قیمت تتر به دلار نمایش داده می‌شود؛ نرخ تبدیل تتر به تومان و قیمت طلای ۱۸ عیار در فهرست نمادهای استاندارد TradingView پوشش مستقیم و قابل اتکایی ندارند و عمداً نمایش داده نمی‌شوند. زمان واقعی یا تأخیری بودن هر نماد به منبع و مجوز داده همان بازار بستگی دارد.</p>
     </section>
 
     <section class="section chart-section" id="chart">
