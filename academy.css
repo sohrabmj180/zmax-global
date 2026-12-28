@@ -46,3 +46,14 @@
 .utofx-lesson-grid .lesson-card{min-height:145px}
 .utofx-lesson-grid .lesson-card strong{min-height:52px}
 @media(max-width:760px){.utofx-lesson-grid .lesson-card{min-height:132px}}
+
+/* Premium 16:9 course cover directory */
+.course-showcase{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 30px}
+.course-showcase a{position:relative;display:block;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;background:#071225;color:#fff;text-decoration:none;box-shadow:0 12px 32px #0003}
+.course-showcase img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.course-showcase a:hover img{transform:scale(1.04)}
+.course-showcase a:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,10,21,.94),rgba(3,10,21,.05) 75%)}
+.course-showcase a span{position:absolute;z-index:1;right:18px;bottom:13px;display:flex;flex-direction:column;gap:2px}
+.course-showcase small{font-size:10px;color:#e4c982}
+.course-showcase b{font-size:17px}
+@media(max-width:650px){.course-showcase{grid-template-columns:1fr;gap:12px}.course-showcase a span{right:14px;bottom:10px}.course-showcase b{font-size:15px}}
