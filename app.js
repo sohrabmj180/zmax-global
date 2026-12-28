@@ -97,58 +97,7 @@ document.querySelectorAll('.chart-market-tab').forEach(tab => {
 $('symbolSelect').addEventListener('change', event => chooseChartSymbol(event.target.value));
 renderChartGroup('forex');
 
-async function loadMarketQuotes() {
-  const status = $('marketDataStatus');
-  try {
-    const response = await fetch('./market-data.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    const payload = await response.json();
-    const byId = new Map((Array.isArray(payload.items) ? payload.items : []).map(item => [item.id, item]));
-    ['xau','gold-18k','usdt','btc','brent','xag'].forEach(id => {
-      const item = byId.get(id);
-      const card = document.querySelector('[data-market-id="' + id + '"]');
-      if (!card) return;
-      if (!item || item.price == null || item.stale) {
-        card.classList.add('is-stale');
-        card.querySelector('[data-price]').textContent = item && item.price != null ? 'داده قدیمی' : 'فعلاً ناموجود';
-        card.querySelector('[data-time]').textContent = item && item.updated_utc ? formatMarketTime(item.updated_utc) : 'دریافت ناموفق';
-        return;
-      }
-      card.classList.remove('is-stale');
-      const price = Number(item.price);
-      card.querySelector('[data-price]').textContent = Number.isFinite(price)
-        ? price.toLocaleString('en-US', { maximumFractionDigits: item.unit === 'IRT' ? 0 : 2 }) : '—';
-      card.querySelector('[data-unit]').textContent = item.unit === 'IRT'
-        ? (id === 'gold-18k' ? 'تومان / گرم' : 'تومان')
-        : (id === 'xau' || id === 'xag' ? 'دلار / اونس' : id === 'brent' ? 'دلار / بشکه' : item.unit);
-      const change = card.querySelector('[data-change]');
-      if (item.change_pct == null || !Number.isFinite(Number(item.change_pct))) {
-        change.textContent = '—';
-        change.className = 'live-market-change neutral';
-      } else {
-        const pct = Number(item.change_pct);
-        change.textContent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
-        change.className = 'live-market-change ' + (pct > 0 ? 'up' : pct < 0 ? 'down' : 'neutral');
-      }
-      card.querySelector('[data-time]').textContent = 'به‌روزرسانی: ' + formatMarketTime(item.updated_utc || payload.generated_utc);
-    });
-    const generated = payload.generated_utc ? formatMarketTime(payload.generated_utc) : '';
-    status.innerHTML = '<i class="live-dot"></i> داده‌ها دریافت شد' + (generated ? ' · آخرین دریافت: ' + generated : '');
-  } catch (error) {
-    status.textContent = 'داده قیمت هنوز روی سرور ZMAX به‌روزرسانی نشده است؛ کمی بعد دوباره تلاش می‌کنیم.';
-  }
-}
-
-function formatMarketTime(value) {
-  if (!value) return '—';
-  const normalized = /Z$|[+-]\d\d:\d\d$/.test(value) ? value : value + 'Z';
-  const date = new Date(normalized);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' });
-}
-
-loadMarketQuotes();
-setInterval(loadMarketQuotes, 60000);
+// Market prices are embedded directly from official TradingView widgets in index.html.
 
 function loadWatchlist() {
   const items = JSON.parse(localStorage.getItem('zmax_watchlist') || '["XAUUSD","BTCUSDT"]');
