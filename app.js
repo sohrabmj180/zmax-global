@@ -29,7 +29,9 @@ const chartGroups = {
     ['TRXUSDT','ترون','BINANCE:TRXUSDT'],['LTCUSDT','لایت‌کوین','BINANCE:LTCUSDT'],
     ['BCHUSDT','بیت‌کوین‌کش','BINANCE:BCHUSDT'],['TONUSDT','تون‌کوین','BINANCE:TONUSDT']
   ],
-  stocks: [
+  bourse: [
+    ['NASDAQ100','نزدک ۱۰۰','TVC:NDX'],['DOWJONES','داوجونز ۳۰','TVC:DJI'],
+    ['SP500','اس‌اندپی ۵۰۰','TVC:SPX'],
     ['AAPL','اپل','NASDAQ:AAPL'],['MSFT','مایکروسافت','NASDAQ:MSFT'],
     ['NVDA','انویدیا','NASDAQ:NVDA'],['AMZN','آمازون','NASDAQ:AMZN'],
     ['GOOGL','آلفابت (گوگل)','NASDAQ:GOOGL'],['META','متا','NASDAQ:META'],
