@@ -40,3 +40,9 @@
 .academy-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .video-course .source-note a{color:var(--gold2);text-decoration:none}
 @media(max-width:700px){.video-course{padding:17px 12px}}
+
+/* UtoFX 35-lesson course list */
+.utofx-lessons-heading{margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08)}
+.utofx-lesson-grid .lesson-card{min-height:145px}
+.utofx-lesson-grid .lesson-card strong{min-height:52px}
+@media(max-width:760px){.utofx-lesson-grid .lesson-card{min-height:132px}}
