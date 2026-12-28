@@ -1,4 +1,4 @@
-const CACHE_NAME = "zmax-global-v5";
+const CACHE_NAME = "zmax-global-v6";
 
 const APP_FILES = [
   "./",
@@ -10,7 +10,8 @@ const APP_FILES = [
   "./journal.css",
   "./journal.js",
   "./academy.html",
-  "./academy.css"
+  "./academy.css",
+  "./assets/gann-course-banner.svg"
 ];
 
 self.addEventListener("install", (event) => {
