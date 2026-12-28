@@ -1,4 +1,4 @@
-const CACHE_NAME = "zmax-global-v26";
+const CACHE_NAME = "zmax-global-v27";
 
 const APP_FILES = [
   "./",
@@ -12,6 +12,9 @@ const APP_FILES = [
   "./journal.html",
   "./journal.css",
   "./journal.js",
+  "./admin.html",
+  "./admin.css",
+  "./admin.js",
   "./academy.html",
   "./academy.css",
   "./assets/gann-course-banner.svg",
