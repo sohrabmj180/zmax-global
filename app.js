@@ -6,54 +6,149 @@ $('menuToggle').addEventListener('click', () => nav.classList.toggle('open'));
 nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 $('year').textContent = new Date().getFullYear();
 
-let activeSymbol = 'OANDA:XAUUSD';
+const chartGroups = {
+  forex: [
+    ['EURUSD','یورو / دلار','FX:EURUSD'],['GBPUSD','پوند / دلار','FX:GBPUSD'],
+    ['USDJPY','دلار / ین','FX:USDJPY'],['USDCHF','دلار / فرانک','FX:USDCHF'],
+    ['USDCAD','دلار / دلار کانادا','FX:USDCAD'],['AUDUSD','دلار استرالیا / دلار','FX:AUDUSD'],
+    ['NZDUSD','دلار نیوزیلند / دلار','FX:NZDUSD'],['EURGBP','یورو / پوند','FX:EURGBP'],
+    ['EURJPY','یورو / ین','FX:EURJPY'],['EURCHF','یورو / فرانک','FX:EURCHF'],
+    ['EURAUD','یورو / دلار استرالیا','FX:EURAUD'],['EURCAD','یورو / دلار کانادا','FX:EURCAD'],
+    ['GBPJPY','پوند / ین','FX:GBPJPY'],['GBPCHF','پوند / فرانک','FX:GBPCHF'],
+    ['GBPAUD','پوند / دلار استرالیا','FX:GBPAUD'],['GBPCAD','پوند / دلار کانادا','FX:GBPCAD'],
+    ['AUDJPY','دلار استرالیا / ین','FX:AUDJPY'],['AUDCAD','دلار استرالیا / دلار کانادا','FX:AUDCAD'],
+    ['AUDNZD','دلار استرالیا / دلار نیوزیلند','FX:AUDNZD'],['CADJPY','دلار کانادا / ین','FX:CADJPY'],
+    ['CHFJPY','فرانک / ین','FX:CHFJPY'],['NZDJPY','دلار نیوزیلند / ین','FX:NZDJPY']
+  ],
+  metals: [['XAUUSD','طلای جهانی','OANDA:XAUUSD'],['XAGUSD','انس نقره','OANDA:XAGUSD']],
+  crypto: [
+    ['BTCUSDT','بیت‌کوین','BINANCE:BTCUSDT'],['ETHUSDT','اتریوم','BINANCE:ETHUSDT'],
+    ['ZECUSDT','زی‌کش','BINANCE:ZECUSDT'],['BNBUSDT','بایننس‌کوین','BINANCE:BNBUSDT'],
+    ['SOLUSDT','سولانا','BINANCE:SOLUSDT'],['XRPUSDT','ریپل','BINANCE:XRPUSDT'],
+    ['ADAUSDT','کاردانو','BINANCE:ADAUSDT'],['DOGEUSDT','دوج‌کوین','BINANCE:DOGEUSDT'],
+    ['TRXUSDT','ترون','BINANCE:TRXUSDT'],['LTCUSDT','لایت‌کوین','BINANCE:LTCUSDT'],
+    ['BCHUSDT','بیت‌کوین‌کش','BINANCE:BCHUSDT'],['TONUSDT','تون‌کوین','BINANCE:TONUSDT']
+  ]
+};
+
+let activeGroup = 'forex';
+let activeSymbol = 'FX:EURUSD';
 
 function loadChart(symbol) {
   activeSymbol = symbol;
   const host = $('tradingview_chart');
   host.innerHTML = '';
-
   if (window.TradingView) {
     new TradingView.widget({
-      autosize: true,
-      symbol,
-      interval: '60',
-      timezone: 'Etc/UTC',
-      theme: 'dark',
-      style: '1',
-      locale: 'en',
-      enable_publishing: false,
-      allow_symbol_change: true,
-      hide_side_toolbar: false,
-      withdateranges: true,
-      details: true,
-      hotlist: true,
-      calendar: false,
-      container_id: 'tradingview_chart'
+      autosize: true, symbol, interval: '60', timezone: 'Etc/UTC',
+      theme: 'dark', style: '1', locale: 'en', enable_publishing: false,
+      allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true,
+      details: true, hotlist: true, calendar: false, container_id: 'tradingview_chart'
     });
   } else {
     host.innerHTML = '<div class="chart-fallback">TradingView بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>';
   }
 }
 
-loadChart(activeSymbol);
+function chooseChartSymbol(symbol) {
+  const item = chartGroups[activeGroup].find(x => x[2] === symbol) || chartGroups[activeGroup][0];
+  if (!item) return;
+  activeSymbol = item[2];
+  $('symbolSelect').value = activeSymbol;
+  $('chartSymbolGrid').querySelectorAll('.chart-symbol').forEach(button => {
+    button.classList.toggle('active', button.dataset.symbol === activeSymbol);
+  });
+  loadChart(activeSymbol);
+}
 
-$('symbolSelect').addEventListener('change', e => {
-  document.querySelectorAll('.market-card').forEach(c =>
-    c.classList.toggle('selected', c.dataset.symbol === e.target.value)
-  );
-  loadChart(e.target.value);
+function renderChartGroup(group) {
+  if (!chartGroups[group]) return;
+  activeGroup = group;
+  document.querySelectorAll('.chart-market-tab').forEach(tab => {
+    const active = tab.dataset.chartGroup === group;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  const grid = $('chartSymbolGrid');
+  const select = $('symbolSelect');
+  grid.innerHTML = '';
+  select.innerHTML = '';
+  chartGroups[group].forEach(item => {
+    const option = document.createElement('option');
+    option.value = item[2];
+    option.textContent = item[1] + ' · ' + item[0];
+    select.appendChild(option);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chart-symbol';
+    button.dataset.symbol = item[2];
+    button.innerHTML = '<span>' + item[1] + '</span><b>' + item[0] + '</b>';
+    button.addEventListener('click', () => chooseChartSymbol(item[2]));
+    grid.appendChild(button);
+  });
+  const preferred = chartGroups[group].some(x => x[2] === activeSymbol)
+    ? activeSymbol : chartGroups[group][0][2];
+  chooseChartSymbol(preferred);
+}
+
+document.querySelectorAll('.chart-market-tab').forEach(tab => {
+  tab.addEventListener('click', () => renderChartGroup(tab.dataset.chartGroup));
 });
+$('symbolSelect').addEventListener('change', event => chooseChartSymbol(event.target.value));
+renderChartGroup('forex');
 
-document.querySelectorAll('.market-card').forEach(card =>
-  card.addEventListener('click', () => {
-    $('symbolSelect').value = card.dataset.symbol;
-    document.querySelectorAll('.market-card').forEach(c =>
-      c.classList.toggle('selected', c === card)
-    );
-    loadChart(card.dataset.symbol);
-  })
-);
+async function loadMarketQuotes() {
+  const status = $('marketDataStatus');
+  try {
+    const response = await fetch('https://nerkhara.com/api/v1/latest.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const payload = await response.json();
+    const byId = new Map((Array.isArray(payload.items) ? payload.items : []).map(item => [item.id, item]));
+    ['xau','gold-18k','usdt','btc','brent','xag'].forEach(id => {
+      const item = byId.get(id);
+      const card = document.querySelector('[data-market-id="' + id + '"]');
+      if (!card) return;
+      if (!item || item.price == null || item.stale) {
+        card.classList.add('is-stale');
+        card.querySelector('[data-price]').textContent = item && item.price != null ? 'داده قدیمی' : 'فعلاً ناموجود';
+        card.querySelector('[data-time]').textContent = item && item.updated_utc ? formatMarketTime(item.updated_utc) : 'دریافت ناموفق';
+        return;
+      }
+      card.classList.remove('is-stale');
+      const price = Number(item.price);
+      card.querySelector('[data-price]').textContent = Number.isFinite(price)
+        ? price.toLocaleString('en-US', { maximumFractionDigits: item.unit === 'IRT' ? 0 : 2 }) : '—';
+      card.querySelector('[data-unit]').textContent = item.unit === 'IRT'
+        ? (id === 'gold-18k' ? 'تومان / گرم' : 'تومان')
+        : (id === 'xau' || id === 'xag' ? 'دلار / اونس' : id === 'brent' ? 'دلار / بشکه' : item.unit);
+      const change = card.querySelector('[data-change]');
+      if (item.change_pct == null || !Number.isFinite(Number(item.change_pct))) {
+        change.textContent = '—';
+        change.className = 'live-market-change neutral';
+      } else {
+        const pct = Number(item.change_pct);
+        change.textContent = (pct > 0 ? '+' : '') + pct.toFixed(2) + '%';
+        change.className = 'live-market-change ' + (pct > 0 ? 'up' : pct < 0 ? 'down' : 'neutral');
+      }
+      card.querySelector('[data-time]').textContent = 'به‌روزرسانی: ' + formatMarketTime(item.updated_utc || payload.generated_utc);
+    });
+    const generated = payload.generated_utc ? formatMarketTime(payload.generated_utc) : '';
+    status.innerHTML = '<i class="live-dot"></i> داده‌ها دریافت شد' + (generated ? ' · آخرین دریافت: ' + generated : '');
+  } catch (error) {
+    status.textContent = 'اتصال به منبع قیمت برقرار نشد؛ کمی بعد دوباره تلاش می‌کنیم.';
+  }
+}
+
+function formatMarketTime(value) {
+  if (!value) return '—';
+  const normalized = /Z$|[+-]\\d\\d:\\d\\d$/.test(value) ? value : value + 'Z';
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' });
+}
+
+loadMarketQuotes();
+setInterval(loadMarketQuotes, 60000);
 
 function loadWatchlist() {
   const items = JSON.parse(localStorage.getItem('zmax_watchlist') || '["XAUUSD","BTCUSDT"]');
