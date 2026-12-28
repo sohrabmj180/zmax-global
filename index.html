@@ -86,15 +86,18 @@
 
     <section class="section section-wrap" id="markets">
       <div class="section-heading">
-        <div><div class="eyebrow">MARKET OVERVIEW</div><h2>نبض بازارهای مالی</h2><p>بازار موردنظر خود را انتخاب کنید و نمودار آن را بررسی کنید.</p></div>
+        <div><div class="eyebrow">MARKET OVERVIEW</div><h2>نبض بازارهای مالی</h2><p>قیمت و تغییرات شش دارایی مهم بازار را با زمان آخرین به‌روزرسانی دنبال کنید.</p></div>
         <span class="section-index">01 — MARKETS</span>
       </div>
-      <div class="market-grid">
-        <button class="market-card selected" data-symbol="OANDA:XAUUSD"><span class="market-icon gold-icon">Au</span><span class="market-name">طلای جهانی</span><b>XAU / USD</b><small>مشاهده نمودار ←</small></button>
-        <button class="market-card" data-symbol="FX:EURUSD"><span class="market-icon">€</span><span class="market-name">فارکس</span><b>EUR / USD</b><small>مشاهده نمودار ←</small></button>
-        <button class="market-card" data-symbol="BINANCE:BTCUSDT"><span class="market-icon">₿</span><span class="market-name">ارز دیجیتال</span><b>BTC / USDT</b><small>مشاهده نمودار ←</small></button>
-        <button class="market-card" data-symbol="NASDAQ:NDX"><span class="market-icon">⌁</span><span class="market-name">شاخص نزدک</span><b>NASDAQ 100</b><small>مشاهده نمودار ←</small></button>
+      <div class="live-market-grid" id="liveMarketGrid" aria-live="polite">
+        <article class="live-market-card" data-market-id="xau"><div class="live-market-top"><span class="live-market-icon gold">Au</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">طلای جهانی</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / اونس</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+        <article class="live-market-card" data-market-id="gold-18k"><div class="live-market-top"><span class="live-market-icon gold">18K</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">طلای ۱۸ عیار</span><strong data-price>در حال دریافت…</strong><small data-unit>تومان / گرم</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+        <article class="live-market-card" data-market-id="usdt"><div class="live-market-top"><span class="live-market-icon">₮</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">تتر</span><strong data-price>در حال دریافت…</strong><small data-unit>تومان</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+        <article class="live-market-card" data-market-id="btc"><div class="live-market-top"><span class="live-market-icon">₿</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">بیت‌کوین</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / USDT</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+        <article class="live-market-card" data-market-id="brent"><div class="live-market-top"><span class="live-market-icon">Br</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">نفت برنت</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / بشکه</small><span class="live-market-time" data-time>در انتظار داده</span></article>
+        <article class="live-market-card" data-market-id="xag"><div class="live-market-top"><span class="live-market-icon">Ag</span><span class="live-market-change" data-change>—</span></div><span class="live-market-name">انس نقره</span><strong data-price>در حال دریافت…</strong><small data-unit>دلار / اونس</small><span class="live-market-time" data-time>در انتظار داده</span></article>
       </div>
+      <div class="market-data-footer"><span id="marketDataStatus"><i class="live-dot"></i> در حال اتصال به داده‌های بازار…</span><span>منبع قیمت‌ها: <a href="https://nerkhara.com" target="_blank" rel="noopener noreferrer">NerkhAra</a> · به‌روزرسانی منبع حدود هر ۱۰ دقیقه</span></div>
     </section>
 
     <section class="section chart-section" id="chart">
@@ -104,17 +107,15 @@
           <span class="section-index">02 — CHART</span>
         </div>
 
+        <div class="chart-market-tabs" id="chartMarketTabs" role="tablist" aria-label="دسته‌بندی بازار">
+          <button type="button" class="chart-market-tab active" data-chart-group="forex" role="tab" aria-selected="true">فارکس <small>Forex</small></button>
+          <button type="button" class="chart-market-tab" data-chart-group="metals" role="tab" aria-selected="false">فلزات <small>Metals</small></button>
+          <button type="button" class="chart-market-tab" data-chart-group="crypto" role="tab" aria-selected="false">کریپتو <small>Crypto</small></button>
+        </div>
+        <div class="chart-symbol-grid" id="chartSymbolGrid" aria-label="انتخاب نماد بازار"></div>
         <div class="chart-toolbar">
-          <div><span class="live-dot"></span> نمودار آنلاین <small>داده‌ها از ارائه‌دهنده نمودار دریافت می‌شوند.</small></div>
-          <select id="symbolSelect" aria-label="انتخاب نماد">
-            <option value="OANDA:XAUUSD">طلا · XAUUSD</option>
-            <option value="FX:EURUSD">یورو دلار · EURUSD</option>
-            <option value="BINANCE:BTCUSDT">بیت‌کوین · BTCUSDT</option>
-            <option value="BINANCE:ETHUSDT">اتریوم · ETHUSDT</option>
-            <option value="NASDAQ:NDX">نزدک · NASDAQ</option>
-            <option value="FX:GBPUSD">پوند دلار · GBPUSD</option>
-            <option value="TVC:UKOIL">نفت برنت · UKOIL</option>
-          </select>
+          <div><span class="live-dot"></span> نمودار آنلاین <small>برای مشاهده چارت، نماد دلخواه را انتخاب کن.</small></div>
+          <select id="symbolSelect" aria-label="انتخاب نماد"></select>
         </div>
 
         <div class="chart-frame">
