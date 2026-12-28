@@ -1,4 +1,3 @@
-// Direct GitHub write-access test: authorized successfully on 2026-12-28.
 
 const $ = (id) => document.getElementById(id);
 
