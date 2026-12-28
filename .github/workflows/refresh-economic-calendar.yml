@@ -1,0 +1,55 @@
+name: Refresh Economic Calendar
+
+on:
+  schedule:
+    - cron: '13 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-economic-calendar
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download weekly calendar
+        shell: bash
+        run: |
+          mkdir -p data
+          URLS=(
+            "https://cdn-nfs.faireconomy.media/ff_calendar_thisweek.json"
+            "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+          )
+          OK=0
+          for URL in "${URLS[@]}"; do
+            if curl --fail --silent --show-error --location --max-time 35 --retry 1 "$URL" -o data/economic-calendar.json; then
+              if python -c "import json; d=json.load(open('data/economic-calendar.json')); assert isinstance(d,list)" 2>/dev/null; then
+                OK=1
+                break
+              fi
+            fi
+          done
+          if [ "$OK" -ne 1 ]; then
+            echo "No valid calendar feed was returned; keeping the last published dataset."
+            exit 1
+          fi
+          echo "Fetched $(python -c "import json; print(len(json.load(open('data/economic-calendar.json'))))") calendar events."
+
+      - name: Publish calendar data
+        run: |
+          if git diff --quiet -- data/economic-calendar.json; then
+            echo "Calendar data is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/economic-calendar.json
+          git commit -m "Refresh weekly economic calendar data"
+          git push
