@@ -969,6 +969,23 @@ $('riskPercent').addEventListener('input', calcRisk);
         results.map(renderCard).join('') +
         '</div>' +
 
+        /* ZMAX PERFORMANCE SUMMARY: only source-log counters, no fabricated win rate */
+        '<section class="zmax-performance">' +
+        '<div class="zmax-performance__title"><div><h4>کارنامه عملکرد ثبت‌شده</h4><p>آمار تجمیعی از گزارش‌های واقعی ربات‌ها؛ بدون تخمین یا درصد موفقیت ساختگی.</p></div><span>VERIFIED LOG COUNTS</span></div>' +
+        (function() {
+          const total = results.reduce((s, m) => s + m.stats.count, 0);
+          const entered = results.reduce((s, m) => s + m.stats.entered, 0);
+          const tp1 = results.reduce((s, m) => s + m.stats.tp1, 0);
+          const tp2 = results.reduce((s, m) => s + m.stats.tp2, 0);
+          const tp3 = results.reduce((s, m) => s + m.stats.tp3, 0);
+          const sl = results.reduce((s, m) => s + m.stats.sl, 0);
+          const cancelled = results.reduce((s, m) => s + m.stats.cancelled, 0);
+          const items = [['کل رویدادهای ثبت‌شده',total],['ورودهای ثبت‌شده',entered],['رسیده به TP1',tp1],['رسیده به TP2',tp2],['رسیده به TP3',tp3],['حد ضرر ثبت‌شده',sl],['لغوشده',cancelled]];
+          return '<div class="zmax-performance__grid">' + items.map(item => '<div class="zmax-performance__item"><b>' + escapeHtml(item[1]) + '</b><span>' + escapeHtml(item[0]) + '</span></div>').join('') + '</div>';
+        })() +
+        '<p class="zmax-performance__foot">این اعداد تعداد رخدادهای ثبت‌شده در فایل‌های گزارش هستند؛ ممکن است یک معامله چند هدف داشته باشد. تا زمانی که نتیجه نهایی هر معامله به‌صورت مستقل قابل تشخیص نباشد، درصد برد محاسبه نمی‌شود.</p>' +
+        '</section>' +
+
         '<div class="zmax-feed__legend">' +
         'آمار از فایل‌های ثبت‌شده خود ربات محاسبه می‌شود؛ TP1 تا TP4 تعداد سیگنال‌هایی هستند که حداقل به آن هدف رسیده‌اند. وضعیت «خطای منبع داده»، «اطلاعات قدیمی» و «Shadow» به معنی سیگنال زنده نیست.' +
         '</div>';
