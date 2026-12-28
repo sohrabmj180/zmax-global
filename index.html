@@ -103,16 +103,17 @@
     <section class="section chart-section" id="chart">
       <div class="section-wrap">
         <div class="section-heading">
-          <div><div class="eyebrow">LIVE CHART</div><h2>اتاق تحلیل Zmax</h2><p>نمودار تعاملی بازار را باز کنید و تایم‌فریم دلخواهتان را انتخاب کنید.</p></div>
+          <div><div class="eyebrow">LIVE CHART</div><h2>اتاق تحلیل Zmax</h2><p>بازار را انتخاب کنید؛ سپس نماد دلخواه را از فهرست جمع‌وجور کنار نمودار برگزینید.</p></div>
           <span class="section-index">02 — CHART</span>
         </div>
 
         <div class="chart-market-tabs" id="chartMarketTabs" role="tablist" aria-label="دسته‌بندی بازار">
-          <button type="button" class="chart-market-tab active" data-chart-group="forex" role="tab" aria-selected="true">فارکس <small>Forex</small></button>
-          <button type="button" class="chart-market-tab" data-chart-group="metals" role="tab" aria-selected="false">فلزات <small>Metals</small></button>
-          <button type="button" class="chart-market-tab" data-chart-group="crypto" role="tab" aria-selected="false">کریپتو <small>Crypto</small></button>
+          <button type="button" class="chart-market-tab active" data-chart-group="forex" role="tab" aria-selected="true">فارکس</button>
+          <button type="button" class="chart-market-tab" data-chart-group="metals" role="tab" aria-selected="false">فلزات</button>
+          <button type="button" class="chart-market-tab" data-chart-group="crypto" role="tab" aria-selected="false">کریپتو</button>
+          <button type="button" class="chart-market-tab" data-chart-group="stocks" role="tab" aria-selected="false">سهام آمریکا</button>
         </div>
-        <div class="chart-symbol-grid" id="chartSymbolGrid" aria-label="انتخاب نماد بازار"></div>
+        <div class="chart-symbol-grid" id="chartSymbolGrid" aria-hidden="true"></div>
         <div class="chart-toolbar">
           <div><span class="live-dot"></span> نمودار آنلاین <small>برای مشاهده چارت، نماد دلخواه را انتخاب کن.</small></div>
           <select id="symbolSelect" aria-label="انتخاب نماد"></select>
