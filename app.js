@@ -1,77 +1,147 @@
+
 const $ = (id) => document.getElementById(id);
+
 const nav = $('mainNav');
 $('menuToggle').addEventListener('click', () => nav.classList.toggle('open'));
 nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 $('year').textContent = new Date().getFullYear();
 
 let activeSymbol = 'OANDA:XAUUSD';
+
 function loadChart(symbol) {
   activeSymbol = symbol;
   const host = $('tradingview_chart');
   host.innerHTML = '';
+
   if (window.TradingView) {
     new TradingView.widget({
-      autosize: true, symbol, interval: '60', timezone: 'Etc/UTC', theme: 'dark',
-      style: '1', locale: 'en', enable_publishing: false, allow_symbol_change: true,
-      hide_side_toolbar: false, withdateranges: true, details: true, hotlist: true,
-      calendar: false, container_id: 'tradingview_chart'
+      autosize: true,
+      symbol,
+      interval: '60',
+      timezone: 'Etc/UTC',
+      theme: 'dark',
+      style: '1',
+      locale: 'en',
+      enable_publishing: false,
+      allow_symbol_change: true,
+      hide_side_toolbar: false,
+      withdateranges: true,
+      details: true,
+      hotlist: true,
+      calendar: false,
+      container_id: 'tradingview_chart'
     });
   } else {
     host.innerHTML = '<div class="chart-fallback">TradingView بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>';
   }
 }
+
 loadChart(activeSymbol);
+
 $('symbolSelect').addEventListener('change', e => {
-  document.querySelectorAll('.market-card').forEach(c => c.classList.toggle('selected', c.dataset.symbol === e.target.value));
+  document.querySelectorAll('.market-card').forEach(c =>
+    c.classList.toggle('selected', c.dataset.symbol === e.target.value)
+  );
   loadChart(e.target.value);
 });
-document.querySelectorAll('.market-card').forEach(card => card.addEventListener('click', () => {
-  $('symbolSelect').value = card.dataset.symbol;
-  document.querySelectorAll('.market-card').forEach(c => c.classList.toggle('selected', c === card));
-  loadChart(card.dataset.symbol);
-}));
+
+document.querySelectorAll('.market-card').forEach(card =>
+  card.addEventListener('click', () => {
+    $('symbolSelect').value = card.dataset.symbol;
+    document.querySelectorAll('.market-card').forEach(c =>
+      c.classList.toggle('selected', c === card)
+    );
+    loadChart(card.dataset.symbol);
+  })
+);
 
 function loadWatchlist() {
   const items = JSON.parse(localStorage.getItem('zmax_watchlist') || '["XAUUSD","BTCUSDT"]');
   $('watchList').innerHTML = '';
+
   items.forEach(item => {
     const li = document.createElement('li');
-    const name = document.createElement('span'); name.textContent = item;
-    const del = document.createElement('button'); del.textContent = '×'; del.setAttribute('aria-label','حذف ' + item);
-    del.addEventListener('click', () => { saveWatchlist(items.filter(x => x !== item)); });
-    li.append(name, del); $('watchList').appendChild(li);
+    const name = document.createElement('span');
+    name.textContent = item;
+
+    const del = document.createElement('button');
+    del.textContent = '×';
+    del.setAttribute('aria-label', 'حذف ' + item);
+
+    del.addEventListener('click', () => {
+      saveWatchlist(items.filter(x => x !== item));
+    });
+
+    li.append(name, del);
+    $('watchList').appendChild(li);
   });
 }
-function saveWatchlist(items) { localStorage.setItem('zmax_watchlist', JSON.stringify(items)); loadWatchlist(); }
+
+function saveWatchlist(items) {
+  localStorage.setItem('zmax_watchlist', JSON.stringify(items));
+  loadWatchlist();
+}
+
 $('addWatch').addEventListener('click', () => {
-  const val = $('watchInput').value.trim().toUpperCase().replace(/[^A-Z0-9._-]/g,'');
+  const val = $('watchInput').value.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '');
   if (!val) return;
+
   const items = JSON.parse(localStorage.getItem('zmax_watchlist') || '["XAUUSD","BTCUSDT"]');
+
   if (!items.includes(val)) saveWatchlist([...items, val]);
   $('watchInput').value = '';
 });
-$('watchInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('addWatch').click(); });
+
+$('watchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('addWatch').click();
+});
+
 loadWatchlist();
 
-$('openJournal').addEventListener('click', () => $('journalPanel').classList.remove('hidden'));
-$('closeJournal').addEventListener('click', () => $('journalPanel').classList.add('hidden'));
+$('openJournal').addEventListener('click', () =>
+  $('journalPanel').classList.remove('hidden')
+);
+
+$('closeJournal').addEventListener('click', () =>
+  $('journalPanel').classList.add('hidden')
+);
+
 function renderTrades() {
   const trades = JSON.parse(localStorage.getItem('zmax_trades') || '[]');
   $('tradeHistory').innerHTML = trades.length ? '' : '<p>هنوز معامله‌ای ثبت نشده است.</p>';
+
   trades.forEach(t => {
-    const row = document.createElement('div'); row.className = 'trade-item';
+    const row = document.createElement('div');
+    row.className = 'trade-item';
     row.textContent = `${t.date} · ${t.symbol} · ${t.result} · ${t.note}`;
     $('tradeHistory').appendChild(row);
   });
 }
+
 $('saveTrade').addEventListener('click', () => {
   const symbol = $('tradeSymbol').value.trim().toUpperCase();
-  if (!symbol) { $('tradeSymbol').focus(); return; }
+
+  if (!symbol) {
+    $('tradeSymbol').focus();
+    return;
+  }
+
   const trades = JSON.parse(localStorage.getItem('zmax_trades') || '[]');
-  trades.unshift({symbol, result:$('tradeResult').value, note:$('tradeNote').value.trim(), date:new Date().toLocaleDateString('fa-IR')});
-  localStorage.setItem('zmax_trades', JSON.stringify(trades.slice(0,50)));
-  $('tradeSymbol').value = ''; $('tradeNote').value = ''; renderTrades();
+
+  trades.unshift({
+    symbol,
+    result: $('tradeResult').value,
+    note: $('tradeNote').value.trim(),
+    date: new Date().toLocaleDateString('fa-IR')
+  });
+
+  localStorage.setItem('zmax_trades', JSON.stringify(trades.slice(0, 50)));
+
+  $('tradeSymbol').value = '';
+  $('tradeNote').value = '';
+  renderTrades();
 });
+
 renderTrades();
 
 function calcRisk() {
@@ -79,15 +149,19 @@ function calcRisk() {
   const pct = Math.min(100, Math.max(0, Number($('riskPercent').value) || 0));
   $('riskAmount').textContent = '$' + (capital * pct / 100).toFixed(2);
 }
+
 $('capital').addEventListener('input', calcRisk);
 $('riskPercent').addEventListener('input', calcRisk);
+
 
 /* ==========================================================
    ZMAX READ-ONLY SIGNAL FEED
    Reads public output files from the original Gold-Signal bot.
    It never runs the strategy and never sends Telegram messages.
    ========================================================== */
+
 (function initZmaxSignalFeed() {
+
   const BOT_ROOT = 'https://sohrabmj180.github.io/Gold-Signal/';
   const MAX_FRESH_MINUTES = 30;
   const REFRESH_MS = 60000;
@@ -95,7 +169,9 @@ $('riskPercent').addEventListener('input', calcRisk);
 
   const markets = [
     {
-      key: 'gold', name: 'طلا', symbol: 'XAUUSD',
+      key: 'gold',
+      name: 'طلا',
+      symbol: 'XAUUSD',
       signalFiles: [
         { file: 'signal.json', source: 'اردر نقدینگی', timeframe: 'M15' },
         { file: 'a2_gold_signal.json', source: 'الگوی A', timeframe: 'M5' }
@@ -104,20 +180,32 @@ $('riskPercent').addEventListener('input', calcRisk);
       errorFiles: ['error.json', 'error_a2_gold.json']
     },
     {
-      key: 'us30', name: 'داوجونز', symbol: 'US30',
-      signalFiles: [{ file: 'a2_us30_signal.json', source: 'الگوی A', timeframe: 'M5' }],
+      key: 'us30',
+      name: 'داوجونز',
+      symbol: 'US30',
+      signalFiles: [
+        { file: 'a2_us30_signal.json', source: 'الگوی A', timeframe: 'M5' }
+      ],
       logFiles: ['a2_us30_log.csv'],
       errorFiles: ['error_a2_us30.json']
     },
     {
-      key: 'nas100', name: 'نزدک ۱۰۰', symbol: 'NASDAQ',
-      signalFiles: [{ file: 'a2_nas100_signal.json', source: 'الگوی A', timeframe: 'M5' }],
+      key: 'nas100',
+      name: 'نزدک ۱۰۰',
+      symbol: 'NASDAQ',
+      signalFiles: [
+        { file: 'a2_nas100_signal.json', source: 'الگوی A', timeframe: 'M5' }
+      ],
       logFiles: ['a2_nas100_log.csv'],
       errorFiles: ['error_a2_nas100.json']
     },
     {
-      key: 'brent', name: 'نفت برنت', symbol: 'UKOIL',
-      signalFiles: [{ file: 'gann_status.json', source: 'استراتژی گن', timeframe: 'M5', gann: true }],
+      key: 'brent',
+      name: 'نفت برنت',
+      symbol: 'UKOIL',
+      signalFiles: [
+        { file: 'gann_status.json', source: 'استراتژی گن', timeframe: 'M5', gann: true }
+      ],
       logFiles: ['gann_trades.csv'],
       errorFiles: ['error_gann.json'],
       gann: true
@@ -126,16 +214,23 @@ $('riskPercent').addEventListener('input', calcRisk);
 
   const signalBody = document.getElementById('signalRows');
   const signalSection = document.getElementById('signals');
+
   if (!signalBody || !signalSection) return;
 
   const dashboard = document.createElement('div');
   dashboard.id = 'zmaxBotDashboard';
   dashboard.className = 'zmax-feed';
+
   const tableWrap = signalSection.querySelector('.table-wrap');
-  if (tableWrap) tableWrap.insertAdjacentElement('afterend', dashboard);
-  else signalSection.appendChild(dashboard);
+
+  if (tableWrap) {
+    tableWrap.insertAdjacentElement('afterend', dashboard);
+  } else {
+    signalSection.appendChild(dashboard);
+  }
 
   const style = document.createElement('style');
+
   style.textContent = [
     '.zmax-feed{margin-top:22px;color:var(--text)}',
     '.zmax-feed__head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px;flex-wrap:wrap}',
@@ -161,14 +256,22 @@ $('riskPercent').addEventListener('input', calcRisk);
     '@media(max-width:900px){.zmax-feed__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
     '@media(max-width:390px){.zmax-feed__grid{grid-template-columns:1fr}.zmax-feed__head h3{font-size:15px}}'
   ].join('');
+
   document.head.appendChild(style);
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function(ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch];
     });
   }
-    function getTime(value) {
+
+  function getTime(value) {
     if (typeof value === 'number' && Number.isFinite(value)) return value;
     const n = value ? Date.parse(value) : NaN;
     return Number.isFinite(n) ? n : 0;
@@ -177,23 +280,66 @@ $('riskPercent').addEventListener('input', calcRisk);
   function formatDate(value) {
     const n = getTime(value);
     if (!n) return '—';
+
     return new Date(n).toLocaleString('fa-IR', {
       timeZone: 'Asia/Tehran',
-      month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit'
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   }
 
   function formatPrice(value) {
     const n = Number(value);
     if (!Number.isFinite(n)) return '—';
-    return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    return n.toLocaleString('en-US', {
+      maximumFractionDigits: 2
+    });
+  }
+
+  // بررسی ساعت عادی معاملات نقدی بورس آمریکا
+  function isUsCashMarketOpen() {
+    const now = new Date();
+
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(now);
+
+    const values = {};
+
+    parts.forEach(part => {
+      values[part.type] = part.value;
+    });
+
+    const weekday = values.weekday;
+    const hour = Number(values.hour);
+    const minute = Number(values.minute);
+
+    const currentMinutes = hour * 60 + minute;
+
+    const isWeekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(weekday);
+
+    const afterOpen = currentMinutes >= (9 * 60 + 30);
+    const beforeClose = currentMinutes < (16 * 60);
+
+    return isWeekday && afterOpen && beforeClose;
   }
 
   async function getJson(path) {
     try {
-      const response = await fetch(BOT_ROOT + path + '?v=' + Date.now(), { cache: 'no-store' });
+      const response = await fetch(
+        BOT_ROOT + path + '?v=' + Date.now(),
+        { cache: 'no-store' }
+      );
+
       if (!response.ok) return null;
+
       return await response.json();
     } catch (_) {
       return null;
@@ -202,8 +348,13 @@ $('riskPercent').addEventListener('input', calcRisk);
 
   async function getText(path) {
     try {
-      const response = await fetch(BOT_ROOT + path + '?v=' + Date.now(), { cache: 'no-store' });
+      const response = await fetch(
+        BOT_ROOT + path + '?v=' + Date.now(),
+        { cache: 'no-store' }
+      );
+
       if (!response.ok) return '';
+
       return await response.text();
     } catch (_) {
       return '';
@@ -214,8 +365,10 @@ $('riskPercent').addEventListener('input', calcRisk);
     const out = [];
     let value = '';
     let quoted = false;
+
     for (let i = 0; i < line.length; i++) {
       const ch = line[i];
+
       if (ch === '"' && quoted && line[i + 1] === '"') {
         value += '"';
         i++;
@@ -228,27 +381,40 @@ $('riskPercent').addEventListener('input', calcRisk);
         value += ch;
       }
     }
+
     out.push(value);
     return out;
   }
 
   function parseCsv(text) {
-    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+    const lines = String(text || '')
+      .replace(/^\uFEFF/, '')
+      .split(/\r?\n/)
+      .filter(Boolean);
+
     if (lines.length < 2) return [];
+
     const headers = splitCsvLine(lines[0]).map(x => x.trim());
+
     return lines.slice(1).map(line => {
       const cells = splitCsvLine(line);
       const row = {};
-      headers.forEach((h, i) => { row[h] = (cells[i] || '').trim(); });
+
+      headers.forEach((h, i) => {
+        row[h] = (cells[i] || '').trim();
+      });
+
       return row;
     });
   }
 
   function normalizeGannRows(rows) {
     const byTrade = new Map();
+
     rows.forEach(row => {
       const id = row.trade;
       if (!id) return;
+
       if (!byTrade.has(id)) {
         byTrade.set(id, {
           created_utc: row.time_utc || '',
@@ -259,37 +425,57 @@ $('riskPercent').addEventListener('input', calcRisk);
           _state: ''
         });
       }
+
       const trade = byTrade.get(id);
       const hit = parseInt(row.tp_hit || '0', 10) || 0;
+
       if (hit > trade.tp_hit) trade.tp_hit = hit;
       if (row.event === 'ENTRY') trade.entry_time_utc = row.time_utc || '';
+
       trade._state = row.state || trade._state;
-      if (getTime(row.time_utc) && (!getTime(trade.created_utc) || getTime(row.time_utc) < getTime(trade.created_utc))) {
+
+      if (
+        getTime(row.time_utc) &&
+        (!getTime(trade.created_utc) || getTime(row.time_utc) < getTime(trade.created_utc))
+      ) {
         trade.created_utc = row.time_utc;
       }
     });
-    return Array.from(byTrade.values()).filter(trade => {
-      return getTime(trade.created_utc) >= GANN_LIVE_FROM;
-    }).map(trade => {
-      const state = trade._state;
-      if (state === 'STOP_LOSS') trade.status = 'SL';
-      else if (state === 'CANCELLED' || state === 'INVALIDATED') trade.status = 'CANCELLED';
-      else if (state === 'ACTIVE' || state === 'WAITING_FOR_ENTRY' || /^TP[1234]_HIT$/.test(state)) trade.status = 'OPEN';
-      else trade.status = 'CLOSED';
-      delete trade._state;
-      return trade;
-    });
+
+    return Array.from(byTrade.values())
+      .filter(trade => getTime(trade.created_utc) >= GANN_LIVE_FROM)
+      .map(trade => {
+        const state = trade._state;
+
+        if (state === 'STOP_LOSS') trade.status = 'SL';
+        else if (state === 'CANCELLED' || state === 'INVALIDATED') trade.status = 'CANCELLED';
+        else if (
+          state === 'ACTIVE' ||
+          state === 'WAITING_FOR_ENTRY' ||
+          /^TP[1234]_HIT$/.test(state)
+        ) {
+          trade.status = 'OPEN';
+        } else {
+          trade.status = 'CLOSED';
+        }
+
+        delete trade._state;
+        return trade;
+      });
   }
 
   async function loadMarket(config) {
+
     const signalRequests = config.signalFiles.map(async item => ({
       config: item,
       data: await getJson(item.file)
     }));
+
     const logRequests = config.logFiles.map(async path => ({
       path,
       rows: parseCsv(await getText(path))
     }));
+
     const errorRequests = config.errorFiles.map(async path => ({
       path,
       data: await getJson(path)
@@ -302,56 +488,142 @@ $('riskPercent').addEventListener('input', calcRisk);
     ]);
 
     const signalDocs = results[0].filter(x => x.data);
+
     let logRows = results[1].flatMap(x => x.rows);
+
     const errors = results[2].filter(x => x.data);
-    if (config.gann) logRows = normalizeGannRows(logRows);
+
+    if (config.gann) {
+      logRows = normalizeGannRows(logRows);
+    }
 
     const latestSignalTime = signalDocs.reduce((latest, item) => {
       return Math.max(latest, getTime(item.data.generated_at));
     }, 0);
+
     const latestErrorTime = errors.reduce((latest, item) => {
-      return Math.max(latest, getTime(item.data.time_utc || item.data.generated_at));
+      return Math.max(
+        latest,
+        getTime(item.data.time_utc || item.data.generated_at)
+      );
     }, 0);
+
     const latestDoc = signalDocs.slice().sort((a, b) =>
       getTime(b.data.generated_at) - getTime(a.data.generated_at)
     )[0];
-    const fresh = latestSignalTime > 0 && (Date.now() - latestSignalTime) <= MAX_FRESH_MINUTES * 60000;
-    const recentError = latestErrorTime > 0 && latestErrorTime >= latestSignalTime;
+
+    const fresh =
+      latestSignalTime > 0 &&
+      (Date.now() - latestSignalTime) <= MAX_FRESH_MINUTES * 60000;
+
+    const recentError =
+      latestErrorTime > 0 &&
+      latestErrorTime >= latestSignalTime;
+
+    // بررسی وجود سیگنال معتبر و تازه
+    const hasFreshActiveSignal = signalDocs.some(item => {
+      const itemFresh =
+        getTime(item.data.generated_at) > 0 &&
+        (Date.now() - getTime(item.data.generated_at)) <= MAX_FRESH_MINUTES * 60000;
+
+      if (!itemFresh) return false;
+
+      return (item.data.signals || []).some(signal =>
+        signal.status === 'ACTIVE' || signal.status === 'PENDING'
+      );
+    });
 
     let statusKey = 'ok';
     let statusLabel = 'متصل';
     let detail = '';
+
+    const isUsIndex = config.key === 'us30' || config.key === 'nas100';
+
+    // وضعیت ویژه نفت: حالت آزمایشی
     if (config.gann && latestDoc && latestDoc.data.mode !== 'LIVE') {
+
       statusKey = 'warn';
       statusLabel = 'حالت آزمایشی (Shadow)';
-      detail = 'این استراتژی هنوز در حالت آزمایشی است و سیگنال زنده برای نمایش عمومی محسوب نمی‌شود.';
+
+      detail =
+        'این استراتژی هنوز در حالت آزمایشی است و سیگنال زنده برای نمایش عمومی محسوب نمی‌شود.';
+
     } else if (recentError) {
+
       statusKey = 'error';
       statusLabel = 'خطای منبع داده';
-      const messages = errors.map(x => String(x.data.error || '')).join(' ');
+
+      const messages = errors
+        .map(x => String(x.data.error || ''))
+        .join(' ');
+
       if (/401|invalid api key/i.test(messages)) {
         detail = 'کلید دسترسی iTick نامعتبر است؛ اطلاعات قبلی این بازار به‌روز نشده است.';
       } else if (/no candles|returned no/i.test(messages)) {
         detail = 'منبع داده فعلاً کندل تازه‌ای برنگردانده است.';
       } else {
-        detail = 'اجرای اخیر ربات با خطا روبه‌رو شده است؛ داده‌های قدیمی نباید سیگنال زنده تلقی شوند.';
+        detail =
+          'اجرای اخیر ربات با خطا روبه‌رو شده است؛ داده‌های قدیمی نباید سیگنال زنده تلقی شوند.';
       }
-    } else if (!fresh) {
+
+    // برای شاخص‌ها، خارج از ساعت عادی بازار، بازار بسته است.
+    } else if (isUsIndex && !isUsCashMarketOpen()) {
+
       statusKey = 'warn';
-      statusLabel = 'اطلاعات قدیمی';
-      detail = 'زمان آخرین خروجی ربات از محدوده تازگی تعیین‌شده بیشتر است.';
-    } else if (latestDoc && latestDoc.data.market_open === false) {
+      statusLabel = 'بازار بسته';
+      detail = 'بازار نقدی آمریکا در حال حاضر خارج از ساعت عادی معاملات است.';
+
+    // اگر آخرین گزارش تازه ربات بازار را بسته اعلام کرده باشد.
+    } else if (
+      latestDoc &&
+      fresh &&
+      latestDoc.data.market_open === false
+    ) {
+
       statusKey = 'warn';
-      statusLabel = 'بازار بسته / بدون کندل تازه';
-      detail = 'آخرین خروجی ربات بازار را بسته یا فاقد کندل تازه گزارش کرده است.';
+      statusLabel = 'بازار بسته';
+      detail = 'آخرین گزارش تازه ربات بسته بودن بازار را تأیید می‌کند.';
+
     } else if (!latestDoc) {
+
       statusKey = 'error';
       statusLabel = 'دریافت اطلاعات ناموفق';
       detail = 'فایل خروجی ربات در دسترس نیست.';
+
+    } else if (!fresh) {
+
+      statusKey = 'warn';
+      statusLabel = 'اطلاعات قدیمی';
+      detail = 'زمان آخرین خروجی ربات از محدوده تازگی تعیین‌شده بیشتر است.';
+
+    } else if (
+      isUsIndex &&
+      !hasFreshActiveSignal
+    ) {
+
+      statusKey = 'ok';
+      statusLabel = 'در انتظار سیگنال';
+      detail = 'بازار باز است و در حال حاضر سیگنال فعالی از ربات دریافت نشده است.';
+
+    } else if (
+      latestDoc &&
+      latestDoc.data.market_open === false
+    ) {
+
+      statusKey = 'warn';
+      statusLabel = 'بازار بسته';
+      detail = 'آخرین گزارش ربات بازار را بسته اعلام کرده است.';
     }
-        const liveSignals = [];
+
+    const liveSignals = [];
+
     if (config.gann) {
-      if (latestDoc && fresh && latestDoc.data.mode === 'LIVE') {
+
+      if (
+        latestDoc &&
+        fresh &&
+        latestDoc.data.mode === 'LIVE'
+      ) {
         (latestDoc.data.open_trades || []).forEach(trade => {
           liveSignals.push({
             side: trade.side,
@@ -366,33 +638,71 @@ $('riskPercent').addEventListener('input', calcRisk);
           });
         });
       }
+
     } else {
+
       signalDocs.forEach(item => {
-        const itemFresh = getTime(item.data.generated_at) > 0 &&
+
+        const itemFresh =
+          getTime(item.data.generated_at) > 0 &&
           (Date.now() - getTime(item.data.generated_at)) <= MAX_FRESH_MINUTES * 60000;
+
         if (!itemFresh) return;
+
         (item.data.signals || []).forEach(signal => {
-          if (signal.status !== 'ACTIVE' && signal.status !== 'PENDING') return;
+
+          if (
+            signal.status !== 'ACTIVE' &&
+            signal.status !== 'PENDING'
+          ) {
+            return;
+          }
+
           liveSignals.push({
             ...signal,
             timeframe: item.config.timeframe,
             source: item.config.source
           });
+
         });
       });
     }
 
-    liveSignals.sort((a, b) => getTime(b.created || b.entry_time) - getTime(a.created || a.entry_time));
+    liveSignals.sort((a, b) =>
+      getTime(b.created || b.entry_time) -
+      getTime(a.created || a.entry_time)
+    );
 
     const stats = {
       count: logRows.length,
-      entered: logRows.filter(row => Boolean(row.entry_time_utc)).length,
-      tp1: logRows.filter(row => (parseInt(row.tp_hit || '0', 10) || 0) >= 1).length,
-      tp2: logRows.filter(row => (parseInt(row.tp_hit || '0', 10) || 0) >= 2).length,
-      tp3: logRows.filter(row => (parseInt(row.tp_hit || '0', 10) || 0) >= 3).length,
-      tp4: logRows.filter(row => (parseInt(row.tp_hit || '0', 10) || 0) >= 4).length,
-      sl: logRows.filter(row => row.status === 'SL').length,
-      cancelled: logRows.filter(row => row.status === 'CANCELLED').length
+
+      entered: logRows.filter(row =>
+        Boolean(row.entry_time_utc)
+      ).length,
+
+      tp1: logRows.filter(row =>
+        (parseInt(row.tp_hit || '0', 10) || 0) >= 1
+      ).length,
+
+      tp2: logRows.filter(row =>
+        (parseInt(row.tp_hit || '0', 10) || 0) >= 2
+      ).length,
+
+      tp3: logRows.filter(row =>
+        (parseInt(row.tp_hit || '0', 10) || 0) >= 3
+      ).length,
+
+      tp4: logRows.filter(row =>
+        (parseInt(row.tp_hit || '0', 10) || 0) >= 4
+      ).length,
+
+      sl: logRows.filter(row =>
+        row.status === 'SL'
+      ).length,
+
+      cancelled: logRows.filter(row =>
+        row.status === 'CANCELLED'
+      ).length
     };
 
     const lastLog = logRows.reduce((latest, row) => {
@@ -400,92 +710,242 @@ $('riskPercent').addEventListener('input', calcRisk);
     }, 0);
 
     return {
-      config, signalDocs, latestDoc, latestSignalTime, latestErrorTime,
-      recentError, fresh, statusKey, statusLabel, detail,
-      liveSignals, stats, lastLog
+      config,
+      signalDocs,
+      latestDoc,
+      latestSignalTime,
+      latestErrorTime,
+      recentError,
+      fresh,
+      statusKey,
+      statusLabel,
+      detail,
+      liveSignals,
+      stats,
+      lastLog
     };
   }
 
   function signalRow(market) {
+
     const signal = market.liveSignals[0];
     const config = market.config;
+
     if (!signal) {
+
       let message = market.statusLabel;
-      if (market.statusKey === 'ok') message = 'بدون سیگنال فعال';
-      return '<tr><td><b>' + escapeHtml(config.symbol) + '</b><small>' + escapeHtml(config.name) +
-        '</small></td><td><span class="tag muted">' + escapeHtml(message) + '</span></td>' +
-        '<td>—</td><td>—</td><td>—</td><td>—</td><td><span class="tag muted">' +
-        escapeHtml(market.statusLabel) + '</span></td></tr>';
+
+      if (market.statusLabel === 'متصل') {
+        message = 'بدون سیگنال فعال';
+      }
+
+      return '<tr>' +
+        '<td><b>' + escapeHtml(config.symbol) + '</b><small>' +
+        escapeHtml(config.name) + '</small></td>' +
+
+        '<td><span class="tag muted">' +
+        escapeHtml(message) +
+        '</span></td>' +
+
+        '<td>—</td><td>—</td><td>—</td><td>—</td>' +
+
+        '<td><span class="tag muted">' +
+        escapeHtml(market.statusLabel) +
+        '</span></td></tr>';
     }
 
     const side = signal.side === 'SELL' ? 'SELL' : 'BUY';
     const direction = side === 'SELL' ? 'فروش' : 'خرید';
     const directionClass = side === 'SELL' ? 'sell' : 'buy';
+
     const targets = Array.isArray(signal.tps) ? signal.tps : [];
-    const tpText = targets.length ? targets.map(formatPrice).join(' / ') : '—';
-    let state = signal.status === 'PENDING' ? 'در انتظار ورود' : 'ورود فعال';
-    if ((parseInt(signal.tp_hit || '0', 10) || 0) > 0) state = 'رسیده به TP' + signal.tp_hit;
-    return '<tr><td><b>' + escapeHtml(config.symbol) + '</b><small>' +
-      escapeHtml(config.name + ' · ' + (signal.source || '')) + '</small></td>' +
-      '<td><span class="tag ' + directionClass + '">' + direction + '</span></td>' +
+
+    const tpText = targets.length
+      ? targets.map(formatPrice).join(' / ')
+      : '—';
+
+    let state =
+      signal.status === 'PENDING'
+        ? 'در انتظار ورود'
+        : 'ورود فعال';
+
+    if ((parseInt(signal.tp_hit || '0', 10) || 0) > 0) {
+      state = 'رسیده به TP' + signal.tp_hit;
+    }
+
+    return '<tr>' +
+
+      '<td><b>' + escapeHtml(config.symbol) + '</b><small>' +
+      escapeHtml(config.name + ' · ' + (signal.source || '')) +
+      '</small></td>' +
+
+      '<td><span class="tag ' + directionClass + '">' +
+      direction +
+      '</span></td>' +
+
       '<td>' + escapeHtml(signal.timeframe || '—') + '</td>' +
+
       '<td>' + escapeHtml(formatPrice(signal.order)) + '</td>' +
+
       '<td>' + escapeHtml(formatPrice(signal.sl)) + '</td>' +
+
       '<td>' + escapeHtml(tpText) + '</td>' +
-      '<td><span class="tag ' + directionClass + '">' + escapeHtml(state) + '</span></td></tr>';
+
+      '<td><span class="tag ' + directionClass + '">' +
+      escapeHtml(state) +
+      '</span></td></tr>';
   }
 
   function renderCard(market) {
+
     const cfg = market.config;
     const stats = market.stats;
-    const className = market.statusKey === 'error' ? 'is-error' : (market.statusKey === 'warn' ? 'is-warn' : '');
-    const badgeClass = market.statusKey === 'error' ? 'error' : (market.statusKey === 'warn' ? 'warn' : 'ok');
-    const refresh = market.latestSignalTime ? formatDate(market.latestSignalTime) : '—';
+
+    const className =
+      market.statusKey === 'error'
+        ? 'is-error'
+        : (market.statusKey === 'warn' ? 'is-warn' : '');
+
+    const badgeClass =
+      market.statusKey === 'error'
+        ? 'error'
+        : (market.statusKey === 'warn' ? 'warn' : 'ok');
+
+    const refresh = market.latestSignalTime
+      ? formatDate(market.latestSignalTime)
+      : '—';
+
     let note = market.detail;
-    if (!note && market.latestDoc && market.latestDoc.data.market_open === false) {
+
+    if (
+      !note &&
+      market.latestDoc &&
+      market.latestDoc.data.market_open === false
+    ) {
       note = 'بازار در آخرین گزارش ربات بسته بوده است.';
     }
-    if (cfg.gann && market.latestDoc && market.latestDoc.data.mode !== 'LIVE') {
-      note += ' تا زمان فعال‌شدن حالت LIVE، آمار معاملات زنده این بخش نمایش داده نمی‌شود.';
+
+    if (
+      cfg.gann &&
+      market.latestDoc &&
+      market.latestDoc.data.mode !== 'LIVE'
+    ) {
+      note +=
+        ' تا زمان فعال‌شدن حالت LIVE، آمار معاملات زنده این بخش نمایش داده نمی‌شود.';
     }
+
     const metrics = [
-      ['کل سیگنال', stats.count], ['ورود', stats.entered], ['TP1', stats.tp1], ['TP2', stats.tp2],
-      ['TP3', stats.tp3], ['TP4', stats.tp4], ['حد ضرر', stats.sl], ['لغو', stats.cancelled]
+      ['کل سیگنال', stats.count],
+      ['ورود', stats.entered],
+      ['TP1', stats.tp1],
+      ['TP2', stats.tp2],
+      ['TP3', stats.tp3],
+      ['TP4', stats.tp4],
+      ['حد ضرر', stats.sl],
+      ['لغو', stats.cancelled]
     ];
+
     return '<article class="zmax-feed__card ' + className + '">' +
-      '<h4>' + escapeHtml(cfg.name + ' · ' + cfg.symbol) + '</h4>' +
-      '<span class="zmax-feed__status ' + badgeClass + '">' + escapeHtml(market.statusLabel) + '</span>' +
+
+      '<h4>' +
+      escapeHtml(cfg.name + ' · ' + cfg.symbol) +
+      '</h4>' +
+
+      '<span class="zmax-feed__status ' + badgeClass + '">' +
+      escapeHtml(market.statusLabel) +
+      '</span>' +
+
       '<div class="zmax-feed__metrics">' +
-      metrics.map(item => '<div class="zmax-feed__metric"><b>' + escapeHtml(item[1]) +
-        '</b><span>' + escapeHtml(item[0]) + '</span></div>').join('') +
+
+      metrics.map(item =>
+        '<div class="zmax-feed__metric">' +
+        '<b>' + escapeHtml(item[1]) + '</b>' +
+        '<span>' + escapeHtml(item[0]) + '</span>' +
+        '</div>'
+      ).join('') +
+
       '</div>' +
-      '<p class="zmax-feed__detail">آخرین خروجی ربات: <strong>' + escapeHtml(refresh) +
-      '</strong><br>آخرین ثبت آماری: <strong>' + escapeHtml(market.lastLog ? formatDate(market.lastLog) : '—') +
-      '</strong>' + (note ? '<br>' + escapeHtml(note) : '') + '</p></article>';
+
+      '<p class="zmax-feed__detail">' +
+
+      'آخرین خروجی ربات: <strong>' +
+      escapeHtml(refresh) +
+      '</strong><br>' +
+
+      'آخرین ثبت آماری: <strong>' +
+      escapeHtml(market.lastLog ? formatDate(market.lastLog) : '—') +
+      '</strong>' +
+
+      (note ? '<br>' + escapeHtml(note) : '') +
+
+      '</p></article>';
   }
 
   let isLoading = false;
+
   async function refreshFeed() {
+
     if (isLoading) return;
+
     isLoading = true;
+
     try {
-      const results = await Promise.all(markets.map(loadMarket));
-      signalBody.innerHTML = results.map(signalRow).join('');
+
+      const results = await Promise.all(
+        markets.map(loadMarket)
+      );
+
+      signalBody.innerHTML = results
+        .map(signalRow)
+        .join('');
+
       dashboard.innerHTML =
-        '<div class="zmax-feed__head"><div><h3>داشبورد آمار ربات تحلیلگر</h3>' +
-        '<p>اطلاعات فقط‌خواندنی از خروجی سایت اصلی Gold-Signal دریافت می‌شود.</p></div>' +
-        '<div class="zmax-feed__sync">آخرین بررسی سایت: ' +
-        escapeHtml(new Date().toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' })) +
+
+        '<div class="zmax-feed__head">' +
+
+        '<div>' +
+        '<h3>داشبورد آمار ربات تحلیلگر</h3>' +
+        '<p>اطلاعات فقط‌خواندنی از خروجی سایت اصلی Gold-Signal دریافت می‌شود.</p>' +
+        '</div>' +
+
+        '<div class="zmax-feed__sync">' +
+        'آخرین بررسی سایت: ' +
+
+        escapeHtml(
+          new Date().toLocaleTimeString('fa-IR', {
+            timeZone: 'Asia/Tehran',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        ) +
+
         '</div></div>' +
-        '<div class="zmax-feed__grid">' + results.map(renderCard).join('') + '</div>' +
-        '<div class="zmax-feed__legend">آمار از فایل‌های ثبت‌شده خود ربات محاسبه می‌شود؛ TP1 تا TP4 تعداد سیگنال‌هایی هستند که حداقل به آن هدف رسیده‌اند. وضعیت «خطای منبع داده»، «اطلاعات قدیمی» و «Shadow» به معنی سیگنال زنده نیست.</div>';
+
+        '<div class="zmax-feed__grid">' +
+        results.map(renderCard).join('') +
+        '</div>' +
+
+        '<div class="zmax-feed__legend">' +
+        'آمار از فایل‌های ثبت‌شده خود ربات محاسبه می‌شود؛ TP1 تا TP4 تعداد سیگنال‌هایی هستند که حداقل به آن هدف رسیده‌اند. وضعیت «خطای منبع داده»، «اطلاعات قدیمی» و «Shadow» به معنی سیگنال زنده نیست.' +
+        '</div>';
+
     } catch (_) {
-      dashboard.innerHTML = '<div class="notice"><span>!</span><div><b>اتصال به منبع اطلاعات برقرار نشد</b><p>سایت جدید نتوانست خروجی عمومی ربات را بخواند. اتصال اینترنت را بررسی کنید.</p></div></div>';
+
+      dashboard.innerHTML =
+        '<div class="notice"><span>!</span><div>' +
+        '<b>اتصال به منبع اطلاعات برقرار نشد</b>' +
+        '<p>سایت جدید نتوانست خروجی عمومی ربات را بخواند. اتصال اینترنت را بررسی کنید.</p>' +
+        '</div></div>';
+
     } finally {
+
       isLoading = false;
+
     }
   }
 
   refreshFeed();
+
   setInterval(refreshFeed, REFRESH_MS);
+
 })();
