@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071225">
+  <meta name="description" content="ژورنال معاملاتی شخصی ZMAX Global">
+  <title>ژورنال معاملاتی | ZMAX Global</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="journal.css">
+</head>
+<body>
+  <header class="j-header">
+    <a class="j-brand" href="./index.html"><span class="j-mark">Z</span><span><b>ZMAX</b><small>GLOBAL</small></span></a>
+    <a class="back-link" href="./index.html">بازگشت به سایت ↗</a>
+  </header>
+  <main class="j-wrap">
+    <section class="j-intro">
+      <div class="eyebrow">ZMAX GLOBAL · TRADING JOURNAL</div>
+      <h1>ژورنال <em>معاملاتی</em></h1>
+      <p>تصمیم‌هایت را ثبت کن، عملکردت را بررسی کن و از هر معامله درس بگیر.</p>
+    </section>
+
+    <section id="authCard" class="j-card auth-card">
+      <div class="card-heading"><div><span class="eyebrow">PERSONAL WORKSPACE</span><h2 id="authTitle">ورود به حساب کاربری</h2></div><span class="lock-icon">▣</span></div>
+      <p class="muted">برای خصوصی ماندن معاملات و تصاویر، ابتدا وارد حساب خودت شو.</p>
+      <form id="authForm" class="j-form">
+        <label>ایمیل<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+        <label>رمز عبور<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="حداقل ۶ کاراکتر"></label>
+        <button class="gold-btn" id="authSubmit" type="submit">ورود</button>
+      </form>
+      <button class="text-btn" id="authSwitch" type="button">حساب نداری؟ ثبت‌نام کن</button>
+      <p id="authMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="journalApp" class="hidden">
+      <div class="welcome-row">
+        <div><span class="eyebrow">YOUR PRIVATE JOURNAL</span><h2>فضای معاملاتی من</h2><p id="userEmail" class="muted"></p></div>
+        <button id="signOut" class="outline-btn" type="button">خروج از حساب</button>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><small>کل معاملات</small><b id="statTotal">۰</b></article>
+        <article class="stat-card"><small>معاملات سودده</small><b id="statWins">۰</b></article>
+        <article class="stat-card"><small>معاملات زیان‌ده</small><b id="statLosses">۰</b></article>
+        <article class="stat-card"><small>نرخ برد</small><b id="statRate">۰٪</b></article>
+      </div>
+
+      <section class="j-card">
+        <div class="card-heading"><div><span class="eyebrow">NEW RECORD</span><h2>ثبت معامله جدید</h2></div><span class="gold-mark">＋</span></div>
+        <form id="tradeForm" class="j-form">
+          <div class="form-grid">
+            <label>نماد معاملاتی *<input id="symbol" required maxlength="24" placeholder="مثلاً XAUUSD"></label>
+            <label>جهت معامله<select id="direction"><option value="">انتخاب</option><option value="BUY">خرید (BUY)</option><option value="SELL">فروش (SELL)</option></select></label>
+            <label>تاریخ و ساعت معامله<input id="tradeDate" type="datetime-local"></label>
+            <label>نتیجه معامله<select id="result"><option value="در جریان">در جریان</option><option value="سود">سود</option><option value="ضرر">ضرر</option><option value="سر به سر">سر به سر</option></select></label>
+            <label>قیمت ورود<input id="entryPrice" type="number" step="any" inputmode="decimal"></label>
+            <label>قیمت خروج<input id="exitPrice" type="number" step="any" inputmode="decimal"></label>
+            <label>حد ضرر (SL)<input id="stopLoss" type="number" step="any" inputmode="decimal"></label>
+            <label>حد سود (TP)<input id="takeProfit" type="number" step="any" inputmode="decimal"></label>
+            <label>حجم معامله / لات<input id="lotSize" type="number" step="any" inputmode="decimal"></label>
+            <label>ریسک معامله (%)<input id="riskPercent" type="number" step="any" min="0" max="100" inputmode="decimal"></label>
+            <label>سود یا زیان (مبلغ)<input id="profitLoss" type="number" step="any" inputmode="decimal" placeholder="مثلاً 25 یا -12"></label>
+            <label>استراتژی<input id="strategy" maxlength="120" placeholder="مثلاً شکست ساختار"></label>
+          </div>
+
+          <div class="subsection"><h3>قبل از معامله</h3><p class="muted">پلن، دلیل ورود و شرایطی که پیش از ورود بررسی کردی.</p><textarea id="beforeTrade" rows="3" placeholder="چرا وارد این معامله شدم؟ چه تأییدی داشتم؟"></textarea></div>
+          <div class="subsection"><h3>بعد از معامله</h3><p class="muted">آیا طبق پلن عمل کردی؟ چه چیزی خوب یا بد پیش رفت؟</p><textarea id="afterTrade" rows="3" placeholder="رفتار قیمت و عملکرد من بعد از ورود..."></textarea></div>
+
+          <div class="subsection">
+            <h3>احساسات هنگام معامله</h3>
+            <div class="choice-grid">
+              <label class="choice"><input type="checkbox" name="emotion" value="آرامش"> آرامش</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="اعتمادبه‌نفس"> اعتمادبه‌نفس</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="ترس"> ترس</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="طمع"> طمع</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="استرس"> استرس</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="FOMO"> فومو (FOMO)</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="انتقام از بازار"> انتقام از بازار</label>
+              <label class="choice"><input type="checkbox" name="emotion" value="تردید"> تردید</label>
+            </div>
+          </div>
+
+          <div class="subsection">
+            <h3>اشتباهات و دلایل احتمالی نتیجه منفی</h3>
+            <div class="choice-grid">
+              <label class="choice"><input type="checkbox" name="mistake" value="ورود از روی ترس"> ورود از روی ترس</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="ورود دیرهنگام"> ورود دیرهنگام</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="خروج زودهنگام"> خروج زودهنگام</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="بستن زودهنگام از ترس"> بستن زودهنگام از ترس</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="رعایت نکردن حد ضرر"> رعایت نکردن حد ضرر</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="جابه‌جایی حد ضرر"> جابه‌جایی حد ضرر</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="ورود بدون تأیید استراتژی"> ورود بدون تأیید استراتژی</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="حجم نامناسب"> حجم نامناسب</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="نداشتن پلن"> نداشتن پلن مشخص</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="انتقام از بازار"> انتقام از بازار</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="FOMO"> فومو (FOMO)</label>
+              <label class="choice"><input type="checkbox" name="mistake" value="معامله خارج از پلن"> معامله خارج از پلن</label>
+            </div>
+          </div>
+
+          <div class="subsection"><h3>چه درسی گرفتم؟</h3><textarea id="lesson" rows="3" placeholder="از این معامله چه چیزی یاد گرفتم؟"></textarea></div>
+          <div class="subsection"><h3>یادداشت تکمیلی</h3><textarea id="notes" rows="3" placeholder="نکته یا توضیح دیگری داری؟"></textarea></div>
+          <div class="subsection">
+            <h3>تصویر معامله</h3><p class="muted">اسکرین‌شات قبل یا بعد از معامله را اضافه کن (حداکثر ۵ مگابایت).</p>
+            <input id="tradeImage" class="file-input" type="file" accept="image/jpeg,image/png,image/webp">
+            <div id="imagePreview" class="image-preview"></div>
+          </div>
+          <div class="form-actions"><button id="saveTrade" class="gold-btn" type="submit">ذخیره معامله</button><button id="resetTrade" class="outline-btn" type="reset">پاک کردن فرم</button></div>
+          <p id="tradeMessage" class="message" role="status"></p>
+        </form>
+      </section>
+
+      <section class="j-card history-card">
+        <div class="card-heading"><div><span class="eyebrow">TRADE HISTORY</span><h2>تاریخچه معاملات</h2></div><button id="refreshTrades" class="outline-btn" type="button">به‌روزرسانی</button></div>
+        <div id="tradeList" class="trade-list"><p class="muted">در حال دریافت معاملات...</p></div>
+      </section>
+    </section>
+    <footer class="j-footer">© ZMAX Global · ژورنال شخصی معاملات</footer>
+  </main>
+  <script type="module" src="journal.js"></script>
+</body>
+</html>
