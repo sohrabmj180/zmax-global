@@ -1,4 +1,4 @@
-const CACHE_NAME = "zmax-global-v1";
+const CACHE_NAME = "zmax-global-v2";
 
 const APP_FILES = [
   "./",
