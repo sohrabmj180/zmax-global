@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071225"><meta name="robots" content="noindex,nofollow">
+<title>پنل مدیریت | ZMAX Global</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="admin-header"><a class="admin-brand" href="./index.html"><span class="brand-mark">Z</span><span><b>ZMAX</b><small>CONTROL CENTER</small></span></a><div class="header-actions"><span id="connectionState" class="connection-state">در حال اتصال</span><a href="./index.html">مشاهده سایت ↗</a><button id="logoutBtn" class="outline-btn" hidden>خروج</button></div></header>
+<main class="admin-wrap">
+<section id="loginPanel" class="login-shell">
+<div class="eyebrow">ZMAX GLOBAL · PRIVATE ACCESS</div><h1>ورود به پنل <em>مدیریت</em></h1><p>این بخش فقط برای حساب‌هایی با سطح دسترسی مدیر فعال است.</p>
+<form id="loginForm" class="login-card"><label>ایمیل مدیر<input id="adminEmail" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label>رمز عبور<input id="adminPassword" type="password" autocomplete="current-password" required placeholder="رمز عبور حساب"></label><button id="loginBtn" class="gold-btn" type="submit">ورود امن</button><div id="loginMessage" class="message" role="status"></div></form>
+<div class="security-note">دسترسی مدیر از نقش امن <code>app_metadata.role = admin</code> در Supabase بررسی می‌شود. ساخت حساب عمومی به‌تنهایی مجوز مدیریت ایجاد نمی‌کند.</div>
+</section>
+<section id="deniedPanel" class="denied-panel" hidden><div class="denied-icon">⛨</div><h1>دسترسی مدیریتی فعال نیست</h1><p>حساب واردشده معتبر است، اما نقش مدیر برای آن ثبت نشده است.</p><button id="deniedLogout" class="outline-btn">خروج از حساب</button></section>
+<section id="adminApp" hidden>
+<div class="page-heading"><div><div class="eyebrow">ZMAX GLOBAL · ADMINISTRATOR</div><h1>مرکز <em>مدیریت</em></h1><p>نمای کلی سلامت ربات‌ها، سیگنال‌ها و داده‌های بازار</p></div><div class="admin-user"><span class="user-avatar">Z</span><span><b id="adminUserEmail">مدیر</b><small>دسترسی مدیر تأیید شد</small></span></div></div>
+<nav class="admin-tabs" aria-label="بخش‌های پنل"><button class="active" data-tab="overview">نمای کلی</button><button data-tab="bots">وضعیت ربات‌ها</button><button data-tab="signals">سیگنال‌ها</button><button data-tab="markets">داده بازار</button></nav>
+<div class="tab-panel" id="tab-overview">
+<div class="section-head"><div><h2>وضعیت کلی سامانه</h2><p>اطلاعات زنده از خروجی‌های منتشرشده ربات‌ها و فید بازار</p></div><button class="refresh-btn" id="refreshAll">↻ بروزرسانی</button></div>
+<div class="stat-grid"><article class="stat-card"><small>ربات‌های متصل</small><b id="statConnected">—</b><span>از ۴ بازار</span></article><article class="stat-card"><small>سیگنال‌های فعال</small><b id="statSignals">—</b><span>ورود فعال یا در انتظار ورود</span></article><article class="stat-card"><small>داده‌های بازار</small><b id="statMarkets">—</b><span>نمادهای دارای قیمت</span></article><article class="stat-card"><small>آخرین بروزرسانی</small><b id="statUpdated">—</b><span>زمان دریافت داده</span></article></div>
+<div class="panel-card"><div class="section-head compact"><div><h3>سلامت ربات‌ها</h3><p>وضعیت آخرین خروجی هر بازار</p></div><button class="text-btn" data-goto="bots">مشاهده همه ←</button></div><div id="overviewBots" class="bot-list"><div class="loading">در حال دریافت اطلاعات...</div></div></div>
+<div class="panel-card"><div class="section-head compact"><div><h3>آخرین سیگنال‌های دریافتی</h3><p>فقط خروجی واقعی و تازه ربات‌ها</p></div><button class="text-btn" data-goto="signals">مشاهده همه ←</button></div><div id="overviewSignals" class="signal-list"><div class="loading">در حال دریافت اطلاعات...</div></div></div>
+</div>
+<div class="tab-panel" id="tab-bots" hidden><div class="section-head"><div><h2>مانیتور ربات‌ها</h2><p>تازگی خروجی، خطاهای ثبت‌شده و تعداد سوابق هر بازار</p></div><span class="read-only">فقط مشاهده</span></div><div id="botDetails" class="bot-detail-grid"><div class="loading">در حال دریافت...</div></div></div>
+<div class="tab-panel" id="tab-signals" hidden><div class="section-head"><div><h2>مانیتور سیگنال‌ها</h2><p>وضعیت، ورود، حد ضرر و اهداف ثبت‌شده در فایل‌های اصلی</p></div><span class="read-only">فقط مشاهده</span></div><div id="signalDetails" class="signal-detail-grid"><div class="loading">در حال دریافت...</div></div></div>
+<div class="tab-panel" id="tab-markets" hidden><div class="section-head"><div><h2>فید داده بازار</h2><p>کنترل تازگی و منبع قیمت‌های ثبت‌شده در market-data.json</p></div><span class="read-only">فقط مشاهده</span></div><div id="marketDetails" class="market-grid"><div class="loading">در حال دریافت...</div></div></div>
+<div class="admin-footer"><span id="lastRefresh">آخرین بررسی: —</span><span>نسخه مدیریت ۱.۰ · اتصال امن Supabase</span><a href="https://github.com/sohrabmj180/zmax-global/actions" target="_blank" rel="noopener">گزارش اجرای خودکار ↗</a></div>
+</section>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
