@@ -18,7 +18,45 @@ async function loadPositions(){const {data,error}=await sb.from('demo_positions'
 function renderAccount(){if(!account)return;const floating=positions.filter(p=>p.status==='open').reduce((a,p)=>a+Number(p.unrealized_pnl||0),0),equity=Number(account.balance)+floating;['balance','tradeBalance'].forEach(id=>$(id).textContent=money(account.balance));['equity','tradeEquity'].forEach(id=>$(id).textContent=money(equity));$('floating').textContent=money(floating);$('floating').className=floating>=0?'positive':'negative';$('openCount').textContent=positions.filter(p=>p.status==='open').length.toLocaleString('fa-IR');$('freeMargin').textContent=money(Number(account.balance)-positions.filter(p=>p.status==='open').reduce((a,p)=>a+Number(p.margin||0),0))}
 function renderPositions(){const open=positions.filter(p=>p.status==='open');$('openPositions').innerHTML=open.length?open.map(p=>{const s=symbols.find(x=>x[0]===p.symbol);return '<article class="demo-position"><div class="demo-position-head"><b>'+safe(s?.[1]||p.symbol)+' · <span class="'+(p.side==='BUY'?'positive':'negative')+'">'+p.side+' '+p.volume+'</span></b><b>'+money(p.unrealized_pnl||0)+'</b></div><div class="demo-position-meta"><span>ورود: '+Number(p.entry_price).toFixed(5)+'</span><span>قیمت: '+Number(p.current_price||p.entry_price).toFixed(5)+'</span><span>SL: '+(p.stop_loss||'—')+'</span><span>TP: '+(p.take_profit||'—')+'</span></div><div class="demo-position-actions"><button class="close" data-close="'+p.id+'">بستن معامله</button></div></article>'}).join(''):'<div class="demo-empty">هنوز معامله بازی وجود ندارد.</div>';document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closePosition(b.dataset.close))}
 function renderMarket(){const arr=symbols.map(s=>{const q=quotes[s[0]];return '<div class="demo-market-row"><div class="demo-market-name"><span class="demo-asset-icon">'+s[0].slice(0,2)+'</span><span><b>'+s[1]+'</b><small>'+s[0]+'</small></span></div><div class="demo-market-price">'+(q?Number(q.price).toLocaleString('en-US',{maximumFractionDigits:5}):'—')+'</div><div class="demo-market-change '+(q?.change>=0?'positive':'negative')+'">'+(q?(q.change>=0?'+':'')+Number(q.change).toFixed(2)+'%':'بدون داده')+'</div></div>'}).join('');$('marketList').innerHTML=arr}
-async function loadQuotes(){if(!user)return;try{const {data,error}=await sb.functions.invoke('demo-market-data',{body:{symbols:symbols.map(s=>s[0])}});if(error)throw error;if(!data?.quotes)throw new Error(data?.error||'فید قیمت پاسخ معتبر نداد');quotes=data.quotes;renderMarket();await sb.rpc('demo_sync_quotes',{p_quotes:quotes});await loadPositions();$('feedStatus').textContent='فید قیمت متصل';$('quoteUpdated').textContent='آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');const q=quotes[$('orderSymbol').value];$('orderQuote').textContent=q?Number(q.price).toLocaleString('en-US',{maximumFractionDigits:5}):'—';$('placeOrder').disabled=!q;$('placeOrder').textContent=q?'ثبت معامله '+side:'قیمت نماد در دسترس نیست';updateFloating()}catch(e){$('feedStatus').textContent='فید قیمت پیکربندی نشده';$('placeOrder').disabled=true;$('placeOrder').textContent='فید قیمت در دسترس نیست';msg('orderMessage','اتصال قیمت آماده نیست: '+e.message,true)}}
+async function loadQuotes(){
+ if(!user)return;
+ $('marketList').innerHTML='<div class="demo-empty">در حال دریافت قیمت‌های بازار...</div>';
+ $('feedStatus').textContent='در حال اتصال به فید...';
+ try{
+  const {data,error}=await sb.functions.invoke('demo-market-data',{body:{symbols:symbols.map(s=>s[0])}});
+  if(error)throw new Error(error.message||'ارتباط با تابع بازار ناموفق بود');
+  if(data?.error)throw new Error(data.error);
+  const received=data?.quotes||{};
+  const valid=Object.keys(received).filter(k=>Number(received[k]?.price)>0);
+  if(!valid.length){
+   const details=Array.isArray(data?.errors)?data.errors.join(' | '):'';
+   throw new Error(details||'تابع پاسخ داد اما هیچ قیمت معتبری دریافت نشد. کلید API، اعتبار و دسترسی نمادها را بررسی می‌کنیم.');
+  }
+  quotes=received;
+  renderMarket();
+  await loadPositions();
+  $('feedStatus').textContent='فید متصل · '+valid.length+' نماد';
+  $('quoteUpdated').textContent='آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');
+  const q=quotes[$('orderSymbol').value];
+  $('orderQuote').textContent=q?Number(q.price).toLocaleString('en-US',{maximumFractionDigits:5}):'—';
+  $('placeOrder').disabled=!q;
+  $('placeOrder').textContent=q?'ثبت معامله '+side:'قیمت نماد در دسترس نیست';
+  updateFloating();
+  if(Array.isArray(data.errors)&&data.errors.length){
+   $('feedStatus').textContent+=' · '+data.errors.length+' نماد بدون داده';
+  }
+ }catch(e){
+  quotes={};
+  renderMarket();
+  $('feedStatus').textContent='خطا در اتصال فید';
+  $('quoteUpdated').textContent='دریافت قیمت ناموفق بود';
+  $('placeOrder').disabled=true;
+  $('placeOrder').textContent='فید قیمت در دسترس نیست';
+  const detail=String(e?.message||e||'خطای نامشخص').slice(0,450);
+  $('marketList').innerHTML='<div class="demo-empty">خطای دریافت قیمت: '+detail.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</div>';
+  msg('orderMessage','اتصال قیمت آماده نیست: '+detail,true);
+ }
+}
 function updateFloating(){for(const p of positions.filter(x=>x.status==='open')){const q=quotes[p.symbol];if(!q)continue;const change=(Number(q.price)-Number(p.entry_price))*(p.side==='BUY'?1:-1)*Number(p.volume)*contract(p.symbol);p.current_price=Number(q.price);p.unrealized_pnl=change;if((p.side==='BUY'&&p.stop_loss&&q.price<=p.stop_loss)||(p.side==='SELL'&&p.stop_loss&&q.price>=p.stop_loss)||(p.side==='BUY'&&p.take_profit&&q.price>=p.take_profit)||(p.side==='SELL'&&p.take_profit&&q.price<=p.take_profit)){closePosition(p.id,Number(q.price));return}}renderPositions();renderAccount()}
 function contract(s){return ['XAUUSD'].includes(s)?100:['XAGUSD'].includes(s)?5000:['EURUSD','GBPUSD','AUDUSD'].includes(s)?100000:['UKOIL'].includes(s)?1000:1}
 $('orderSymbol').onchange=()=>{const q=quotes[$('orderSymbol').value];$('orderQuote').textContent=q?Number(q.price).toLocaleString('en-US',{maximumFractionDigits:5}):'—';$('placeOrder').disabled=!q};
