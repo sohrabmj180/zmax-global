@@ -1,35 +1,63 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080e18">
-<title>اتاق تحلیل و معاملات دمو | ZMAX Global</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#050908">
+<title>معاملات دمو | ZMAX</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="demo-trading.css">
 <script src="https://s3.tradingview.com/tv.js"></script>
 </head>
 <body class="demo-body">
 <header class="demo-header">
- <a class="demo-brand" href="index.html"><span class="demo-mark">Z</span><span><b>ZMAX</b><small>GLOBAL TRADING TERMINAL</small></span></a>
- <div class="demo-header-center"><span class="terminal-dot"></span> محیط معاملات آزمایشی <span class="demo-mode">PAPER ACCOUNT · بدون پول واقعی</span></div>
- <div class="demo-header-right"><button id="demoSignOut" class="demo-ghost hidden">خروج از حساب</button><a href="index.html" class="demo-back">بازگشت به سایت ↗</a></div>
+ <a class="demo-brand" href="index.html"><span class="demo-mark">Z</span><b>ZMAX</b></a>
+ <div class="demo-header-center"><i class="terminal-dot"></i><span>حساب معاملاتی دمو</span><small>PAPER TRADING</small></div>
+ <div class="demo-header-right"><button id="demoSignOut" class="demo-ghost hidden">خروج</button><a href="index.html" class="demo-back">بازگشت</a></div>
 </header>
 <main class="demo-shell">
- <section class="demo-hero"><div><span class="demo-kicker">ZMAX PROFESSIONAL TERMINAL</span><h1>اتاق تحلیل و معاملات دمو</h1><p>بازار را زیر نظر بگیر، نمودار را تحلیل کن و بدون ریسک مالی معامله تمرینی انجام بده.</p></div><div class="demo-live"><i></i><span id="feedStatus">در انتظار اتصال به فید قیمت</span></div></section>
- <section id="demoAuth" class="demo-auth panel"><div class="auth-intro"><span class="demo-kicker">SECURE DEMO ACCOUNT</span><h2 id="authHeading">ورود به حساب کاربری</h2><p>برای ذخیره موجودی مجازی و تاریخچه معاملات، وارد حساب ZMAX شو.</p><div class="auth-points"><span>✓ حساب مجازی مستقل</span><span>✓ ثبت و نگهداری معاملات</span><span>✓ بدون اتصال به بروکر واقعی</span></div></div><form id="demoAuthForm"><label>ایمیل<input id="demoEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label><label>رمز عبور<input id="demoPassword" type="password" minlength="6" required autocomplete="current-password" placeholder="رمز عبور حساب"></label><button id="authSubmit" class="demo-primary">ورود به حساب</button><button type="button" id="authToggle" class="demo-link">حساب نداری؟ ثبت‌نام کن</button><p id="authMessage" class="demo-message"></p></form></section>
- <section id="demoApp" class="hidden">
-  <div class="terminal-toolbar"><div class="terminal-caption"><span class="terminal-square">Z</span><div><b>Trading Desk</b><small>پنل اختصاصی معامله‌گر</small></div></div><nav class="demo-tabs" aria-label="بخش‌های پلتفرم"><button class="active" data-tab="home">نمای کلی بازار</button><button data-tab="chart">نمودار تحلیلی</button><button data-tab="trade">معاملات باز</button><button data-tab="history">تاریخچه</button></nav><span class="terminal-session">DEMO <i></i></span></div>
-  <div class="demo-account-strip"><div><small>موجودی اولیه / Balance</small><b id="balance">$10,000.00</b><em>USD</em></div><div><small>ارزش لحظه‌ای حساب / Equity</small><b id="equity">$10,000.00</b><em>USD</em></div><div><small>سود و زیان شناور / Floating P&amp;L</small><b id="floating">$0.00</b><em>USD</em></div><div><small>پوزیشن‌های فعال / Open Trades</small><b id="openCount">۰</b><em>TRADES</em></div></div>
-  <section id="tab-home" class="demo-tab-panel">
-   <div class="terminal-section-head"><div><span class="demo-kicker">LIVE MARKET MONITOR</span><h2>دیده‌بان بازار</h2></div><span class="section-note" id="quoteUpdated">در انتظار دریافت آخرین قیمت‌ها</span></div>
-   <div class="home-terminal-grid"><div class="panel market-panel"><div class="panel-heading"><div><span class="panel-index">01 / MARKET WATCH</span><h2>نمادهای معاملاتی</h2></div><span class="market-live-label"><i></i> LIVE FEED</span></div><div class="market-column-head"><span>دارایی / نماد</span><span>قیمت بازار</span><span>تغییرات</span></div><div class="demo-market-list" id="marketList"><div class="demo-empty">برای نمایش قیمت‌ها، اتصال فید بازار در حال بررسی است.</div></div></div>
-   <aside class="home-side"><div class="panel quick-panel"><span class="panel-index">02 / ACCOUNT</span><h2>وضعیت حساب دمو</h2><div class="quick-balance"><small>سرمایه مجازی</small><b id="homeBalance">$10,000.00</b></div><div class="quick-line"><span>پوزیشن‌های باز</span><b id="homeOpen">۰</b></div><div class="quick-line"><span>وضعیت حساب</span><b class="text-green">فعال</b></div><button class="demo-primary" type="button" data-tab-jump="trade">رفتن به پنل معاملات <span>←</span></button></div><div class="terminal-note"><b>راهنمای محیط دمو</b><p>تمام سفارش‌ها مجازی هستند. قیمت‌ها با فید بازار به‌روزرسانی می‌شوند و سود و زیان در حساب تمرینی محاسبه خواهد شد.</p></div></aside></div>
-  </section>
-  <section id="tab-chart" class="demo-tab-panel hidden"><div class="panel chart-panel"><div class="panel-heading"><div><span class="panel-index">03 / ADVANCED CHART</span><h2>نمودار و تحلیل تکنیکال</h2><p>نماد موردنظر را انتخاب کن و نمودار تعاملی را بررسی کن.</p></div><label class="chart-symbol-label">انتخاب نماد<select id="chartSymbol" class="demo-select"><option value="OANDA:XAUUSD">طلا · XAUUSD</option><option value="OANDA:XAGUSD">نقره · XAGUSD</option><option value="TVC:UKOIL">نفت برنت</option><option value="FX:EURUSD">EUR/USD</option><option value="FX:GBPUSD">GBP/USD</option><option value="FX:AUDUSD">AUD/USD</option><option value="BITSTAMP:BTCUSD">Bitcoin</option><option value="BITSTAMP:ETHUSD">Ethereum</option><option value="TVC:NDX">Nasdaq 100</option><option value="TVC:DJI">Dow Jones</option></select></label></div><div class="chart-terminal-bar"><span><i></i> CHART WORKSPACE</span><small>Powered by TradingView</small></div><div class="demo-chart" id="demoChart"><div class="demo-empty">در حال بارگذاری نمودار TradingView...</div></div><p class="demo-footnote">داده و ابزارهای نمودار توسط TradingView ارائه می‌شوند؛ زمان و دسترسی قیمت به نماد انتخابی بستگی دارد.</p></div></section>
-  <section id="tab-trade" class="demo-tab-panel hidden"><div class="terminal-section-head"><div><span class="demo-kicker">ORDER MANAGEMENT</span><h2>مرکز ثبت و مدیریت معاملات</h2></div><span class="section-note">PAPER EXECUTION · اجرای مجازی</span></div><div class="demo-account-strip compact"><div><small>Balance</small><b id="tradeBalance">$10,000.00</b></div><div><small>Equity</small><b id="tradeEquity">$10,000.00</b></div><div><small>Free margin</small><b id="freeMargin">—</b></div></div><div class="demo-trade-layout"><div class="panel order-panel"><span class="panel-index">04 / NEW ORDER</span><h2>ثبت سفارش جدید</h2><form id="orderForm" class="demo-order-form"><label>نماد معاملاتی<select id="orderSymbol"><option value="XAUUSD">طلا · XAUUSD</option><option value="XAGUSD">نقره · XAGUSD</option><option value="BTCUSD">بیت‌کوین · BTCUSD</option><option value="ETHUSD">اتریوم · ETHUSD</option><option value="EURUSD">یورو/دلار · EURUSD</option><option value="GBPUSD">پوند/دلار · GBPUSD</option><option value="AUDUSD">دلار استرالیا · AUDUSD</option><option value="UKOIL">نفت برنت · UKOIL</option><option value="NAS100">نزدک · NAS100</option><option value="US30">داوجونز · US30</option></select></label><div class="demo-side"><button type="button" data-side="SELL" class="sell">SELL<br><small>فروش</small></button><button type="button" data-side="BUY" class="buy active">BUY<br><small>خرید</small></button></div><label>حجم معامله (لات)<input id="orderVolume" type="number" min="0.01" max="10" step="0.01" value="0.05" required></label><div class="demo-price-row"><span>قیمت لحظه‌ای بازار</span><b id="orderQuote">—</b></div><label>حد ضرر (اختیاری)<input id="orderSL" type="number" step="any" placeholder="قیمت Stop Loss"></label><label>حد سود (اختیاری)<input id="orderTP" type="number" step="any" placeholder="قیمت Take Profit"></label><button id="placeOrder" class="demo-primary" disabled>اتصال فید قیمت لازم است</button><p id="orderMessage" class="demo-message">برای ثبت سفارش، ابتدا قیمت معتبر نماد باید دریافت شود.</p></form></div><div class="panel positions-panel"><div class="panel-heading"><div><span class="panel-index">05 / OPEN POSITIONS</span><h2>پوزیشن‌های باز</h2></div><span class="section-note">مدیریت و بستن معاملات</span></div><div id="openPositions" class="demo-position-list"><div class="demo-empty">هنوز معامله بازی وجود ندارد.</div></div></div></div></section>
-  <section id="tab-history" class="demo-tab-panel hidden"><div class="panel history-panel"><div class="panel-heading"><div><span class="panel-index">06 / TRADE HISTORY</span><h2>تاریخچه معاملات</h2><p>بررسی نتیجه معاملات بسته‌شده و عملکرد حساب.</p></div><select id="historyFilter" class="demo-select"><option value="all">همه معاملات</option><option value="win">سودده</option><option value="loss">زیان‌ده</option></select></div><div id="historyList" class="demo-history-list"><div class="demo-empty">تاریخچه معاملات پس از ورود نمایش داده می‌شود.</div></div></div></section>
+ <section id="demoAuth" class="demo-auth panel">
+  <div class="auth-intro"><span class="demo-kicker">ZMAX TRADING ACCOUNT</span><h1 id="authHeading">ورود به حساب معاملاتی</h1><p>برای استفاده از حساب آزمایشی و ذخیره معاملات وارد حساب خود شو.</p><div class="auth-points"><span>✓ موجودی مجازی ۱۰٬۰۰۰ دلار</span><span>✓ ثبت و نگهداری معاملات</span><span>✓ بدون ریسک پول واقعی</span></div></div>
+  <form id="demoAuthForm"><label>ایمیل<input id="demoEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label><label>رمز عبور<input id="demoPassword" type="password" minlength="6" required autocomplete="current-password" placeholder="رمز عبور"></label><button id="authSubmit" class="demo-primary">ورود به حساب</button><button type="button" id="authToggle" class="demo-link">حساب نداری؟ ثبت‌نام کن</button><p id="authMessage" class="demo-message"></p></form>
  </section>
- <p class="demo-disclaimer">ZMAX DEMO TERMINAL · این محیط صرفاً شبیه‌ساز آموزشی است؛ سفارش‌ها به بروکر یا بازار واقعی ارسال نمی‌شوند و موجودی ارزش نقدی ندارد.</p>
+ <section id="demoApp" class="hidden">
+  <div class="account-topline"><div><span class="account-caption">BALANCE</span><b id="balance">$10,000.00</b></div><div><span class="account-caption">EQUITY</span><b id="equity">$10,000.00</b></div><div><span class="account-caption">P/L</span><b id="floating">$0.0000</b></div><div class="feed-pill"><i></i><span id="feedStatus">در انتظار فید</span></div></div>
+  <section id="tab-home" class="demo-tab-panel">
+   <div class="screen-heading"><div><small>MARKET WATCH</small><h1>بازارهای معاملاتی</h1></div><span id="quoteUpdated">—</span></div>
+   <div class="market-card"><div class="market-card-head"><span>نماد</span><span>قیمت</span><span>تغییر</span></div><div id="marketList" class="demo-market-list"><div class="demo-empty">برای دریافت قیمت وارد حساب شو.</div></div></div>
+   <div class="market-footnote">قیمت‌ها با اتصال فید بازار بروزرسانی می‌شوند · بروزرسانی خودکار هر ۶۰ ثانیه</div>
+  </section>
+  <section id="tab-chart" class="demo-tab-panel hidden">
+   <div class="chart-screen-head"><div class="chart-symbol-wrap"><small>CHART</small><select id="chartSymbol" class="demo-select"><option value="OANDA:XAUUSD">GOLD · طلا</option><option value="OANDA:XAGUSD">SILVER · نقره</option><option value="BITSTAMP:BTCUSD">BITCOIN</option><option value="BITSTAMP:ETHUSD">ETHEREUM</option><option value="FX:EURUSD">EUR/USD</option><option value="FX:GBPUSD">GBP/USD</option><option value="FX:AUDUSD">AUD/USD</option><option value="TVC:UKOIL">BRENT OIL</option><option value="TVC:NDX">NASDAQ 100</option><option value="TVC:DJI">DOW JONES</option></select></div><span class="chart-live"><i></i> LIVE CHART</span></div>
+   <div class="timeframes" aria-label="بازه زمانی"><button data-interval="1">1m</button><button data-interval="5" class="active">5m</button><button data-interval="15">15m</button><button data-interval="60">1H</button><button data-interval="240">4H</button><button data-interval="D">1D</button></div>
+   <div class="demo-chart" id="demoChart"><div class="demo-empty">در حال بارگذاری نمودار...</div></div>
+   <div class="chart-order-ticket">
+    <div class="ticket-symbol"><span>نماد انتخابی</span><b id="chartCurrentSymbol">GOLD / XAUUSD</b><span>قیمت: <strong id="orderQuote">—</strong></span></div>
+    <form id="orderForm" class="demo-order-form">
+     <input id="orderSymbol" type="hidden" value="XAUUSD">
+     <div class="volume-control"><span>حجم معامله (LOT)</span><div class="volume-stepper"><button type="button" id="volumeMinus">−</button><input id="orderVolume" type="number" min="0.01" max="10" step="0.01" value="0.05" required><button type="button" id="volumePlus">+</button></div></div>
+     <div class="advanced-risk"><label>حد ضرر<input id="orderSL" type="number" step="any" placeholder="اختیاری"></label><label>حد سود<input id="orderTP" type="number" step="any" placeholder="اختیاری"></label></div>
+     <div class="quick-trade-buttons"><button type="button" data-side="SELL" class="sell">فروش <b>SELL</b></button><button type="button" data-side="BUY" class="buy active">خرید <b>BUY</b></button></div>
+     <button id="placeOrder" class="demo-primary hidden" disabled>ثبت معامله</button><p id="orderMessage" class="demo-message">برای ثبت سفارش، فید قیمت باید متصل باشد.</p>
+    </form>
+   </div>
+  </section>
+  <section id="tab-trade" class="demo-tab-panel hidden">
+   <div class="screen-heading"><div><small>OPEN POSITIONS</small><h1>معاملات باز</h1></div><span id="openCount" class="count-pill">۰ معامله</span></div>
+   <div class="positions-summary"><span>موجودی <b id="tradeBalance">$10,000.00</b></span><span>اکوییتی <b id="tradeEquity">$10,000.00</b></span><span>سود/ضرر شناور <b id="positionsFloating">$0.0000</b></span></div>
+   <div class="positions-title"><b>پوزیشن‌های فعال</b><button id="closeAllPositions" type="button">بستن همه معاملات</button></div>
+   <div id="openPositions" class="demo-position-list"><div class="demo-empty">هنوز معامله بازی وجود ندارد.</div></div>
+  </section>
+  <section id="tab-history" class="demo-tab-panel hidden">
+   <div class="screen-heading"><div><small>TRADE HISTORY</small><h1>تاریخچه معاملات</h1></div><select id="historyFilter" class="demo-select"><option value="all">همه</option><option value="win">سودده</option><option value="loss">زیان‌ده</option></select></div>
+   <div id="historyList" class="demo-history-list"><div class="demo-empty">تاریخچه معاملات پس از ورود نمایش داده می‌شود.</div></div>
+  </section>
+  <nav class="bottom-trading-nav" aria-label="منوی معاملات">
+   <button data-tab="home" class="active"><span class="nav-glyph">▦</span><small>بازار</small></button>
+   <button data-tab="chart"><span class="nav-glyph">⌁</span><small>نمودار</small></button>
+   <button data-tab="trade"><span class="nav-glyph">⇄</span><small>معاملات</small></button>
+   <button data-tab="history"><span class="nav-glyph">◷</span><small>تاریخچه</small></button>
+  </nav>
+ </section>
+ <p class="demo-disclaimer">ZMAX DEMO · تمام سفارش‌ها مجازی هستند و به بازار یا بروکر واقعی ارسال نمی‌شوند.</p>
 </main>
 <script type="module" src="demo-trading.js"></script>
 </body></html>
