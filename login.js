@@ -20,6 +20,19 @@ $('backToLogin').onclick=()=>location.reload();
 if(!client){note('کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.',true)}
 else{
  client.auth.getSession().then(({data})=>{if(data.session)location.replace(destination)});
+ $('googleLogin').addEventListener('click',async()=>{
+  const btn=$('googleLogin');btn.disabled=true;btn.textContent='در حال انتقال به Google...';note('در حال اتصال امن به حساب Google...');
+  try{
+   const {error}=await client.auth.signInWithOAuth({
+    provider:'google',
+    options:{redirectTo:new URL(destination,location.href).href}
+   });
+   if(error)throw error;
+  }catch(err){
+   note('ورود با Google انجام نشد: '+String(err?.message||err),true);
+   btn.disabled=false;btn.innerHTML='<span class="google-g" aria-hidden="true">G</span> ادامه با Google';
+  }
+ });
  $('toggle').onclick=()=>{
   signup=!signup;
   $('heading').textContent=signup?'ساخت حساب کاربری':'ورود به حساب ZMAX';
