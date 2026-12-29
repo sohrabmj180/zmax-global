@@ -68,6 +68,19 @@ async function loadHistory(){const {data,error}=await sb.from('demo_positions').
 $('historyFilter').onchange=loadHistory;
 function switchTab(name){document.querySelectorAll('.bottom-trading-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.demo-tab-panel').forEach(p=>p.classList.toggle('hidden',p.id!=='tab-'+name));if(name==='chart')loadChart();if(name==='history')loadHistory();if(name==='trade'){loadPositions();loadAccount()}}
 document.querySelectorAll('.bottom-trading-nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));document.querySelectorAll('[data-tab-jump]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tabJump));
-function loadChart(){const sym=$('chartSymbol').value;$('demoChart').innerHTML='<iframe title="TradingView chart" src="https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(sym)+'&interval=15&hidesidetoolbar=0&symboledit=1&saveimage=0&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1" loading="lazy"></iframe>'}
-$('chartSymbol').onchange=loadChart;document.querySelectorAll('[data-interval]').forEach(b=>b.onclick=()=>{chartInterval=b.dataset.interval;document.querySelectorAll('[data-interval]').forEach(x=>x.classList.toggle('active',x===b));loadChart()});function openSymbol(code){const s=symbols.find(x=>x[0]===code);if(!s)return;const optionMap={'XAUUSD':'OANDA:XAUUSD','XAGUSD':'OANDA:XAGUSD','BTCUSD':'BITSTAMP:BTCUSD','ETHUSD':'BITSTAMP:ETHUSD','EURUSD':'FX:EURUSD','GBPUSD':'FX:GBPUSD','AUDUSD':'FX:AUDUSD','UKOIL':'TVC:UKOIL','NAS100':'TVC:NDX','US30':'TVC:DJI'};$('chartSymbol').value=optionMap[code]||'OANDA:XAUUSD';switchTab('chart')}
+let chartInterval='5';
+function loadChart(){
+ const sym=$('chartSymbol').value;
+ $('demoChart').innerHTML='<iframe title="TradingView chart" src="https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(chartInterval)+'&hidesidetoolbar=0&symboledit=1&saveimage=0&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1" loading="lazy"></iframe>';
+ const map={'OANDA:XAUUSD':'XAUUSD','OANDA:XAGUSD':'XAGUSD','BITSTAMP:BTCUSD':'BTCUSD','BITSTAMP:ETHUSD':'ETHUSD','FX:EURUSD':'EURUSD','FX:GBPUSD':'GBPUSD','FX:AUDUSD':'AUDUSD','TVC:UKOIL':'UKOIL','TVC:NDX':'NAS100','TVC:DJI':'US30'};
+ const code=map[sym]||'XAUUSD';$('orderSymbol').value=code;
+ const s=symbols.find(x=>x[0]===code);$('chartCurrentSymbol').textContent=(s?s[1]:'طلا')+' / '+code;
+ const q=quotes[code];$('orderQuote').textContent=q?Number(q.price).toLocaleString('en-US',{maximumFractionDigits:5}):'—';
+}
+$('chartSymbol').onchange=loadChart;
+document.querySelectorAll('[data-interval]').forEach(b=>b.onclick=()=>{chartInterval=b.dataset.interval;document.querySelectorAll('[data-interval]').forEach(x=>x.classList.toggle('active',x===b));loadChart()});
+function openSymbol(code){
+ const optionMap={'XAUUSD':'OANDA:XAUUSD','XAGUSD':'OANDA:XAGUSD','BTCUSD':'BITSTAMP:BTCUSD','ETHUSD':'BITSTAMP:ETHUSD','EURUSD':'FX:EURUSD','GBPUSD':'FX:GBPUSD','AUDUSD':'FX:AUDUSD','UKOIL':'TVC:UKOIL','NAS100':'TVC:NDX','US30':'TVC:DJI'};
+ $('chartSymbol').value=optionMap[code]||'OANDA:XAUUSD';switchTab('chart');
+}
 sb.auth.getSession().then(({data})=>{if(data.session)showApp(data.session.user);else showAuth()});
