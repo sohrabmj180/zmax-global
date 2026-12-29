@@ -12,6 +12,11 @@ function safeNext(value){
 }
 const destination=safeNext(requested);
 function note(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error)}
+function showVerification(){
+ $('loginForm').hidden=true;$('toggle').hidden=true;$('message').hidden=true;
+ $('heading').closest('.card').hidden=true;$('verifyCard').hidden=false;
+}
+$('backToLogin').onclick=()=>location.reload();
 if(!client){note('کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.',true)}
 else{
  client.auth.getSession().then(({data})=>{if(data.session)location.replace(destination)});
@@ -46,8 +51,8 @@ else{
      options:{data:{first_name:firstName,last_name:lastName,full_name:(firstName+' '+lastName).trim()},emailRedirectTo:new URL(destination,location.href).href}
     });
     if(error)throw error;
-    if(data.session){note('ثبت‌نام موفق بود؛ در حال ورود...');location.replace(destination);return;}
-    note('ثبت‌نام انجام شد. برای تأیید ایمیل، لینک ارسال‌شده به صندوق ورودی‌ات را باز کن. پس از تأیید، با ایمیل و رمز عبورت وارد شو.');
+    if(data.session){note('برای تکمیل ثبت‌نام، تأیید ایمیل لازم است.');showVerification();return;}
+    showVerification();
    }else{
     note('در حال ورود...');
     const {data,error}=await client.auth.signInWithPassword({email,password});
