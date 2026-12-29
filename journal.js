@@ -18,10 +18,7 @@ function showApp(user) {
   loadTrades();
 }
 
-$('signOut').addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  location.replace('login.html?next=journal.html');
-});
+
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session?.user) showApp(session.user);
   else location.replace('login.html?next=journal.html');
