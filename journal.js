@@ -1,11 +1,9 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
 const SUPABASE_URL = 'https://nkeqagtgxcmturwjcpxk.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eqUvm0iq-xqPOydYCX6hUg_mE0qnd1p';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = window.zmaxSupabase;
+if (!supabase) { location.replace('login.html?next=journal.html'); throw new Error('ZMAX session is required'); }
 
 const $ = id => document.getElementById(id);
-let isSignUp = false;
 let currentUser = null;
 let currentImageUrl = null;
 let allTrades = [];
@@ -17,7 +15,6 @@ function message(id, text, isError = false) {
 }
 function showApp(user) {
   currentUser = user;
-  $('authCard').classList.add('hidden');
   $('journalApp').classList.remove('hidden');
   $('userEmail').textContent = user.email || '';
   loadTrades();
@@ -34,41 +31,13 @@ function setAuthMode() {
   $('authSwitch').textContent = isSignUp ? 'قبلاً حساب ساخته‌ای؟ وارد شو' : 'حساب نداری؟ ثبت‌نام کن';
   $('authPassword').autocomplete = isSignUp ? 'new-password' : 'current-password';
 }
-$('authSwitch').addEventListener('click', () => {
-  isSignUp = !isSignUp;
-  setAuthMode();
-  message('authMessage', '');
-});
-$('authForm').addEventListener('submit', async event => {
-  event.preventDefault();
-  const email = $('authEmail').value.trim();
-  const password = $('authPassword').value;
-  $('authSubmit').disabled = true;
-  message('authMessage', isSignUp ? 'در حال ساخت حساب...' : 'در حال ورود...');
-  try {
-    const result = isSignUp
-      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.href.split('#')[0] } })
-      : await supabase.auth.signInWithPassword({ email, password });
-    if (result.error) throw result.error;
-    if (isSignUp && !result.data.session) {
-      message('authMessage', 'حساب ساخته شد. اگر تأیید ایمیل فعال باشد، لینک تأیید را از ایمیلت باز کن؛ سپس به همین صفحه برگرد و وارد شو.');
-    } else if (result.data.user) {
-      message('authMessage', '');
-      showApp(result.data.user);
-    }
-  } catch (error) {
-    message('authMessage', error.message || 'ورود یا ثبت‌نام ناموفق بود.', true);
-  } finally {
-    $('authSubmit').disabled = false;
-  }
-});
 $('signOut').addEventListener('click', async () => {
   await supabase.auth.signOut();
-  showAuth();
+  location.replace('login.html?next=journal.html');
 });
 supabase.auth.onAuthStateChange((_event, session) => {
   if (session?.user) showApp(session.user);
-  else if (!currentUser) showAuth();
+  else location.replace('login.html?next=journal.html');
 });
 
 function getChecked(name) {
@@ -293,5 +262,4 @@ $('refreshTrades').addEventListener('click', loadTrades);
 
 const { data: sessionData } = await supabase.auth.getSession();
 if (sessionData.session?.user) showApp(sessionData.session.user);
-else showAuth();
-setAuthMode();
+else location.replace('login.html?next=journal.html');
