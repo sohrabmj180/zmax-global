@@ -1,5 +1,3 @@
-const SUPABASE_URL = 'https://nkeqagtgxcmturwjcpxk.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eqUvm0iq-xqPOydYCX6hUg_mE0qnd1p';
 const supabase = window.zmaxSupabase;
 if (!supabase) { location.replace('login.html?next=journal.html'); throw new Error('ZMAX session is required'); }
 
@@ -20,17 +18,6 @@ function showApp(user) {
   loadTrades();
 }
 
-function showAuth() {
-  currentUser = null;
-  $('journalApp').classList.add('hidden');
-  $('authCard').classList.remove('hidden');
-}
-function setAuthMode() {
-  $('authTitle').textContent = isSignUp ? 'ساخت حساب کاربری' : 'ورود به حساب کاربری';
-  $('authSubmit').textContent = isSignUp ? 'ثبت‌نام' : 'ورود';
-  $('authSwitch').textContent = isSignUp ? 'قبلاً حساب ساخته‌ای؟ وارد شو' : 'حساب نداری؟ ثبت‌نام کن';
-  $('authPassword').autocomplete = isSignUp ? 'new-password' : 'current-password';
-}
 $('signOut').addEventListener('click', async () => {
   await supabase.auth.signOut();
   location.replace('login.html?next=journal.html');
