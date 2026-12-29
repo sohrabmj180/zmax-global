@@ -28,6 +28,35 @@ function renderUsers(){
  $('userCount').textContent=filtered.length.toLocaleString('fa-IR')+' کاربر';
  $('userList').innerHTML=filtered.length?filtered.map(u=>'<article class="user-row"><div class="user-row-main"><b>'+esc(u.email||'بدون ایمیل')+'</b><small>عضویت: '+dateText(u.created_at)+' · آخرین ورود: '+dateText(u.last_sign_in_at)+'</small></div><span class="status-pill '+(u.app_role==='admin'?'ok':'warn')+'">'+(u.app_role==='admin'?'مدیر':'کاربر')+'</span></article>').join(''):'<div class="empty">کاربری با این مشخصات پیدا نشد.</div>';
 }
+let siteSettingsLoaded=false;
+async function loadSiteSettings(){
+ if(!user)return;
+ $('settingsMessage').textContent='در حال دریافت تنظیمات...';
+ const {data,error}=await supabase.rpc('admin_get_site_settings');
+ if(error){$('settingsMessage').textContent='ابتدا فایل supabase/admin-settings-setup.sql را در Supabase اجرا کن. ('+error.message+')';return;}
+ const v=data||{};
+ $('settingAnnouncementEnabled').value=String(!!v.announcement_enabled);
+ $('settingAnnouncementText').value=v.announcement_text||'';
+ $('settingTelegramUrl').value=v.telegram_url||'';
+ $('settingSupportUrl').value=v.support_url||'';
+ $('settingsMessage').textContent='تنظیمات دریافت شد.';
+ siteSettingsLoaded=true;
+}
+async function saveSiteSettings(){
+ const btn=$('saveSiteSettings');
+ btn.disabled=true;$('settingsMessage').textContent='در حال ذخیره...';
+ const payload={
+  p_announcement_enabled:$('settingAnnouncementEnabled').value==='true',
+  p_announcement_text:$('settingAnnouncementText').value.trim(),
+  p_telegram_url:$('settingTelegramUrl').value.trim(),
+  p_support_url:$('settingSupportUrl').value.trim()
+ };
+ const {error}=await supabase.rpc('admin_save_site_settings',payload);
+ btn.disabled=false;
+ if(error){$('settingsMessage').textContent='ذخیره انجام نشد: '+error.message;return;}
+ $('settingsMessage').textContent='تنظیمات با موفقیت ذخیره شد.';
+ siteSettingsLoaded=true;
+}
 async function loadUsers(){
  if(!user)return;
  $('userMessage').textContent='در حال دریافت فهرست کاربران...';
@@ -99,9 +128,9 @@ function showDenied(){$('loginPanel').hidden=true;$('deniedPanel').hidden=false;
 async function authorize(session){const u=session?.user;if(!u){showLogin();return;}if(u.app_metadata?.role!=='admin'){user=null;showDenied();return;}user=u;$('loginPanel').hidden=true;$('deniedPanel').hidden=true;$('adminApp').hidden=false;$('logoutBtn').hidden=false;$('adminUserEmail').textContent=u.email||'مدیر';$('connectionState').textContent='دسترسی مدیر تأیید شد';$('connectionState').className='connection-state online';await refresh();}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='در حال بررسی حساب...';try{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;await authorize(data.session);}catch(err){$('loginMessage').textContent=err.message||'ورود ناموفق بود.';}finally{$('loginBtn').disabled=false;}});
 async function logout(){user=null;await supabase.auth.signOut();showLogin('از حساب خارج شدی.');}
-$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);
+$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);$('saveSiteSettings').addEventListener('click',saveSiteSettings);
 
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();if(b.dataset.tab==='settings'&&user&&!siteSettingsLoaded)loadSiteSettings();}));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)authorize(session);else if(!user)showLogin();});
 const {data:{session}}=await supabase.auth.getSession();await authorize(session);
