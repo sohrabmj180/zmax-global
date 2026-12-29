@@ -6,18 +6,51 @@ const bot='https://sohrabmj180.github.io/Gold-Signal/';
 function panel(title,body){return '<section class="feature-panel"><h2>'+title+'</h2>'+body+'</section>'}
 function tvWidget(id,src){const el=$(id);if(!el)return;el.innerHTML='<iframe title="TradingView market data" src="'+src+'" loading="lazy" allowtransparency="true"></iframe>'}
 function renderSignals(){
-root.innerHTML=panel('آخرین سیگنال‌های منتشرشده','<p>این جدول از فایل‌های عمومی ربات خوانده می‌شود. در صورت نبود داده یا قدیمی بودن فایل، وضعیت به‌صورت شفاف نمایش داده خواهد شد.</p><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>بازار</th><th>منبع</th><th>جهت</th><th>ورود</th><th>حد ضرر</th><th>اهداف</th><th>وضعیت</th><th>زمان</th></tr></thead><tbody id="signalTable"><tr><td colspan="8">در حال دریافت داده…</td></tr></tbody></table></div><div class="feature-note">این بخش فقط خروجی منتشرشده را می‌خواند و هیچ سیگنالی تولید یا اجرا نمی‌کند. داده‌های فاقد زمان معتبر یا منقضی، به‌عنوان سیگنال فعال معرفی نمی‌شوند.</div>');
-const defs=[['طلا','اردر نقدینگی','signal.json'],['طلا','الگوی A','a2_gold_signal.json'],['داوجونز','الگوی A','a2_us30_signal.json'],['نزدک ۱۰۰','الگوی A','a2_nas100_signal.json'],['نفت برنت','استراتژی گن','gann_status.json']];
-Promise.all(defs.map(async d=>{try{const r=await fetch(bot+d[2]+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return {d,data:null};return {d,data:await r.json()}}catch(e){return {d,data:null}}})).then(items=>{
-const body=$('signalTable');if(!body)return;let rows='';
-items.forEach(({d,data})=>{if(!data){rows+='<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td colspan="6"><span class="feature-tag warn">داده در دسترس نیست</span></td></tr>';return}
-const pick=(...keys)=>{for(const k of keys){if(data[k]!==undefined&&data[k]!==null&&data[k]!=='')return data[k]}return '—'};
-const side=String(pick('side','direction','signal','type')).toUpperCase(),buy=/BUY|LONG/.test(side),sell=/SELL|SHORT/.test(side);
-const status=pick('status','state','result','message');
-const time=pick('updated_at','timestamp','time','created_at','time_utc');
-rows+='<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td><span class="feature-tag '+(buy?'buy':sell?'sell':'warn')+'">'+esc(buy?'BUY':sell?'SELL':side)+'</span></td><td>'+esc(pick('entry','entry_price','price'))+'</td><td>'+esc(pick('sl','stop_loss','stopLoss'))+'</td><td>'+[pick('tp1','target1'),pick('tp2','target2'),pick('tp3','target3')].map(esc).join(' / ')+'</td><td>'+esc(status)+'</td><td>'+esc(time)+'</td></tr>';
-});body.innerHTML=rows||'<tr><td colspan="8">هنوز خروجی قابل نمایشی وجود ندارد.</td></tr>';
-}).catch(()=>{const b=$('signalTable');if(b)b.innerHTML='<tr><td colspan="8">خطا در دریافت داده‌ها.</td></tr>'});
+root.innerHTML=panel('مرکز زنده سیگنال‌ها','<div class="signal-toolbar"><span id="signalLastUpdate">در انتظار دریافت داده‌ها...</span><button class="feature-btn secondary" id="signalRefresh">↻ بروزرسانی</button></div><div id="signalMarketCards" class="feature-kpis signal-kpis"><div class="feature-stat"><small>در حال دریافت بازارها</small><b>—</b></div></div><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>بازار</th><th>جهت</th><th>قیمت ورود</th><th>حد ضرر</th><th>اهداف</th><th>وضعیت</th><th>زمان ایجاد</th></tr></thead><tbody id="signalTable"><tr><td colspan="7">در حال دریافت داده…</td></tr></tbody></table></div><div class="feature-note">اطلاعات از فایل‌های منتشرشده ربات خوانده می‌شود. وضعیت بازار بسته یا نبود سیگنال فعال به معنی خطای سیستم نیست. داده‌ها توصیه سرمایه‌گذاری نیستند.</div>');
+root.insertAdjacentHTML('beforeend',panel('تاریخچه سیگنال‌های ثبت‌شده','<div class="signal-history-head"><span id="signalHistorySummary">در حال دریافت سوابق...</span><button class="feature-btn secondary" id="signalExport">خروجی CSV</button></div><div class="feature-table-wrap"><table class="feature-table"><thead><tr><th>بازار</th><th>شناسه</th><th>جهت</th><th>ورود</th><th>حد ضرر</th><th>هدف اول</th><th>وضعیت نهایی</th><th>زمان بسته‌شدن</th></tr></thead><tbody id="signalHistory"><tr><td colspan="8">در حال دریافت...</td></tr></tbody></table></div>'));
+const defs=[
+{market:'طلا',source:'سیگنال نقدینگی',json:'signal.json',log:null},
+{market:'طلا',source:'الگوی A',json:'a2_gold_signal.json',log:'a2_gold_log.csv'},
+{market:'داوجونز',source:'الگوی A',json:'a2_us30_signal.json',log:'a2_us30_log.csv'},
+{market:'نزدک ۱۰۰',source:'الگوی A',json:'a2_nas100_signal.json',log:'a2_nas100_log.csv'},
+{market:'نفت برنت',source:'استراتژی گن',json:'gann_status.json',log:null}
+];
+let historyRows=[];
+const fmt=v=>v===undefined||v===null||v===''?'—':String(v);
+const timeFmt=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?fmt(v):d.toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})};
+const sideFmt=v=>{const s=String(v||'').toUpperCase();return /BUY|LONG/.test(s)?'BUY':/SELL|SHORT/.test(s)?'SELL':s||'—'};
+function csvRows(text){const lines=text.trim().split(/\r?\n/);if(lines.length<2)return [];const headers=lines.shift().split(',');return lines.map(line=>{const vals=line.split(',');return Object.fromEntries(headers.map((h,i)=>[h,vals[i]??'']))})}
+function renderHistory(){
+const body=$('signalHistory');if(!body)return;
+const rows=historyRows.sort((a,b)=>String(b.created_utc||'').localeCompare(String(a.created_utc||'')));
+body.innerHTML=rows.length?rows.slice(0,40).map(x=>'<tr><td>'+esc(x.market)+'</td><td>'+esc(x.id)+'</td><td><span class="feature-tag '+(x.side==='BUY'?'buy':x.side==='SELL'?'sell':'warn')+'">'+esc(x.side)+'</span></td><td>'+esc(x.order)+'</td><td>'+esc(x.sl)+'</td><td>'+esc(x.tp1)+'</td><td>'+esc(x.status)+'</td><td>'+esc(timeFmt(x.close_time_utc))+'</td></tr>').join(''):'<tr><td colspan="8">هنوز سابقه‌ای برای نمایش منتشر نشده است.</td></tr>';
+const wins=rows.filter(x=>/^TP[1-4]$/.test(String(x.status).toUpperCase())).length,loss=rows.filter(x=>String(x.status).toUpperCase()==='SL').length;
+$('signalHistorySummary').textContent='تعداد سوابق: '+rows.length+' · اهداف ثبت‌شده: '+wins+' · حد ضرر: '+loss;
+}
+async function loadSignals(){
+const button=$('signalRefresh');if(button){button.disabled=true;button.textContent='در حال بروزرسانی...'}
+const results=await Promise.all(defs.map(async d=>{try{const response=await fetch(bot+d.json+'?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();let logs=[];if(d.log){try{const lr=await fetch(bot+d.log+'?v='+Date.now(),{cache:'no-store'});if(lr.ok)logs=csvRows(await lr.text()).map(x=>({...x,market:d.market,side:sideFmt(x.side)}))}catch(e){}}return {d,data,logs}}catch(error){return {d,data:null,logs:[]}}}));
+historyRows=results.flatMap(x=>x.logs);
+const cards=$('signalMarketCards'),table=$('signalTable');let activeRows='',summary='';
+results.forEach(({d,data})=>{
+if(!data){summary+='<div class="feature-stat"><small>'+esc(d.market)+' · '+esc(d.source)+'</small><b class="signal-error">خطا</b></div>';activeRows+='<tr><td>'+esc(d.market)+'</td><td colspan="6"><span class="feature-tag warn">دریافت اطلاعات ناموفق</span></td></tr>';return}
+const price=fmt(data.price),generated=timeFmt(data.generated_at),isOpen=data.market_open===true;
+let signals=Array.isArray(data.signals)?data.signals:[];
+if(d.json==='gann_status.json'){signals=[...(Array.isArray(data.new_signals)?data.new_signals:[]),...(Array.isArray(data.active_setups)?data.active_setups:[]),...(Array.isArray(data.open_trades)?data.open_trades:[])];}
+const state=d.json==='gann_status.json'?fmt(data.setup_state||data.anchors_status||data.mode):isOpen?'باز':'بسته';
+summary+='<div class="feature-stat"><small>'+esc(d.market)+' · '+esc(d.source)+'</small><b>'+esc(price)+'</b><span class="signal-market-state '+(isOpen?'open':'closed')+'">'+esc(state)+'</span><small>آخرین بروزرسانی: '+esc(generated)+'</small></div>';
+if(signals.length){signals.forEach(s=>{const side=sideFmt(s.side||s.direction||s.type),targets=Array.isArray(s.tps)?s.tps.map(fmt).join(' / '):[s.tp1,s.tp2,s.tp3,s.tp4].filter(v=>v!==undefined&&v!==null&&v!=='').map(fmt).join(' / '),entry=fmt(s.order??s.entry??s.entry_price??s.level),status=fmt(s.status??s.state??'فعال'),created=timeFmt(s.created??s.created_at??s.entry_time??s.timestamp);activeRows+='<tr><td>'+esc(d.market)+'<small class="signal-source">'+esc(d.source)+'</small></td><td><span class="feature-tag '+(side==='BUY'?'buy':side==='SELL'?'sell':'warn')+'">'+esc(side)+'</span></td><td>'+esc(entry)+'</td><td>'+esc(fmt(s.sl??s.stop_loss))+'</td><td>'+esc(targets||'—')+'</td><td>'+esc(status)+'</td><td>'+esc(created)+'</td></tr>'})}
+else{const note=d.json==='gann_status.json'?fmt(data.reason||'ستاپ فعالی وجود ندارد'):isOpen?'در حال حاضر سیگنال فعالی منتشر نشده':'بازار بسته است';activeRows+='<tr><td>'+esc(d.market)+'<small class="signal-source">'+esc(d.source)+'</small></td><td colspan="6"><span class="feature-tag warn">'+esc(note)+'</span></td></tr>'}
+});
+if(cards)cards.innerHTML=summary;
+if(table)table.innerHTML=activeRows||'<tr><td colspan="7">داده‌ای برای نمایش وجود ندارد.</td></tr>';
+renderHistory();
+const stamp=$('signalLastUpdate');if(stamp)stamp.textContent='آخرین بررسی صفحه: '+new Date().toLocaleTimeString('fa-IR')+' · بروزرسانی خودکار هر ۶۰ ثانیه';
+if(button){button.disabled=false;button.textContent='↻ بروزرسانی'}
+}
+$('signalRefresh').addEventListener('click',loadSignals);
+$('signalExport').addEventListener('click',()=>{const cols=['market','id','side','order','sl','tp1','status','created_utc','close_time_utc'];const lines=[cols.join(','),...historyRows.map(row=>cols.map(k=>'"'+String(row[k]??'').replace(/"/g,'""')+'"').join(','))];const blob=new Blob(['\\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='zmax-signal-history.csv';a.click();URL.revokeObjectURL(url)});
+loadSignals();setInterval(loadSignals,60000);
 }
 function embedWidget(hostId,scriptName,config){const host=$(hostId);if(!host)return;host.innerHTML='<div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span style="color:#8fa0b7;font-size:10px">TradingView</span></a></div></div>';const box=host.querySelector('.tradingview-widget-container');const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/'+scriptName+'.js';s.async=true;s.text=JSON.stringify(config);box.appendChild(s)}
 function renderHeatmap(){root.innerHTML=panel('نقشه حرارتی سهام آمریکا','<p>نمای رنگی عملکرد سهام؛ سبز نشان‌دهنده رشد و قرمز نشان‌دهنده افت در بازه انتخابی ویجت است. اندازه خانه‌ها بر اساس ارزش بازار تنظیم می‌شود.</p><div id="heatmapStock" class="feature-widget tall"></div>')+panel('نقشه حرارتی رمزارزها','<div id="heatmapCrypto" class="feature-widget"></div>');embedWidget('heatmapStock','embed-widget-stock-heatmap',{exchanges:['NYSE','NASDAQ'],dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'en',symbolUrl:'',colorTheme:'dark',hasTopBar:true,isTransparent:true,width:'100%',height:'100%'});embedWidget('heatmapCrypto','embed-widget-crypto-coins-heatmap',{dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',locale:'en',symbolUrl:'',colorTheme:'dark',hasTopBar:true,isTransparent:true,width:'100%',height:'100%'})}
