@@ -84,7 +84,7 @@ function exportSignalHistory(){
  const headers=['symbol','side','created_at','entry','stop_loss','status','tp_hit'];
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const lines=[headers.join(','),...rows.map(({m,x})=>[m.config.symbol,x.side,x.created_utc||x.created_at||x.entry_time_utc,x.order||x.entry||x.entry_price,x.sl||x.stop_loss,x.status,x.tp_hit].map(quote).join(','))];
- const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='zmax-signal-history.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
