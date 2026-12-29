@@ -5,7 +5,7 @@
 <title>ورود به ZMAX Global</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#17304b 0,transparent 36%),#050b14;color:#edf2f7;font-family:Vazirmatn,sans-serif}.login-wrap{width:min(100%,440px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;letter-spacing:2px}.mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid #c7a45d;border-radius:14px;color:#d6b66f;font-size:25px;font-weight:900}.brand b{font-size:23px}.brand small{display:block;color:#9aa8b8;font-size:10px;letter-spacing:4px}.card{padding:30px;border:1px solid #ffffff18;border-radius:22px;background:#0d1928ed;box-shadow:0 24px 70px #0008}.eyebrow{text-align:center;color:#c7a45d;font-size:11px;letter-spacing:2px}h1{text-align:center;font-size:25px;margin:9px 0}p{color:#9eacbd;text-align:center;font-size:13px;line-height:1.9;margin:0 0 23px}label{display:block;margin:14px 0;color:#dce4ee;font-size:13px}input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid #314258;border-radius:11px;background:#081321;color:#fff;font:14px Vazirmatn,sans-serif;outline:none}input:focus{border-color:#c7a45d}button{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(110deg,#b38a3e,#e0c47e);color:#111827;font:800 14px Vazirmatn,sans-serif;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}.switch{background:transparent;color:#d7bd7d;border:1px solid #c7a45d55;margin-top:10px}.message{min-height:25px;margin:13px 0 0;color:#a9d8b8;font-size:12px;text-align:center}.message.error{color:#ff9b9b}.foot{text-align:center;color:#6e7d90;font-size:10px;margin-top:18px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#17304b 0,transparent 36%),#050b14;color:#edf2f7;font-family:Vazirmatn,sans-serif}.login-wrap{width:min(100%,440px)}.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:22px;letter-spacing:2px}.mark{width:46px;height:46px;display:grid;place-items:center;border:1px solid #c7a45d;border-radius:14px;color:#d6b66f;font-size:25px;font-weight:900}.brand b{font-size:23px}.brand small{display:block;color:#9aa8b8;font-size:10px;letter-spacing:4px}.card{padding:30px;border:1px solid #ffffff18;border-radius:22px;background:#0d1928ed;box-shadow:0 24px 70px #0008}.eyebrow{text-align:center;color:#c7a45d;font-size:11px;letter-spacing:2px}h1{text-align:center;font-size:25px;margin:9px 0}p{color:#9eacbd;text-align:center;font-size:13px;line-height:1.9;margin:0 0 23px}label{display:block;margin:14px 0;color:#dce4ee;font-size:13px}input{display:block;width:100%;margin-top:7px;padding:13px 14px;border:1px solid #314258;border-radius:11px;background:#081321;color:#fff;font:14px Vazirmatn,sans-serif;outline:none}input:focus{border-color:#c7a45d}[hidden]{display:none!important}button{width:100%;padding:13px;border:0;border-radius:11px;background:linear-gradient(110deg,#b38a3e,#e0c47e);color:#111827;font:800 14px Vazirmatn,sans-serif;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}.switch{background:transparent;color:#d7bd7d;border:1px solid #c7a45d55;margin-top:10px}.message{min-height:25px;margin:13px 0 0;color:#a9d8b8;font-size:12px;text-align:center}.message.error{color:#ff9b9b}.foot{text-align:center;color:#6e7d90;font-size:10px;margin-top:18px}
 </style>
 </head>
 <body><main class="login-wrap">
@@ -22,8 +22,14 @@
 </form>
 <button class="switch" id="toggle" type="button">حساب نداری؟ ثبت‌نام کن</button>
 <div id="message" class="message" role="status"></div>
+</section>
+<section class="card" id="verifyCard" hidden>
+<div class="eyebrow">EMAIL VERIFICATION</div><h1>تأیید آدرس ایمیل</h1>
+<p style="margin-top:14px">لطفاً روی لینک تأییدی که برای آدرس ایمیلتان ارسال شده کلیک کنید.</p>
+<p>پس از تأیید ایمیل، به صفحه ورود برگردید و با ایمیل و رمز عبورتان وارد شوید.</p>
+<button type="button" class="switch" id="backToLogin">بازگشت به صفحه ورود</button>
 </section><div class="foot">ZMAX GLOBAL · یک حساب برای تمام بخش‌ها</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="login.js?v=1118638d"></script>
+<script src="login.js?v=20261229b"></script>
 </body></html>
