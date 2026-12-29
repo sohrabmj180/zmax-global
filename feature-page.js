@@ -1,6 +1,6 @@
 (function(){
 const root=document.getElementById('featureContent'), kind=document.body.dataset.feature;
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);const esc=v=>String(v==null?'':v).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch]));
 $('year').textContent=new Date().getFullYear();
 const bot='https://sohrabmj180.github.io/Gold-Signal/';
 function panel(title,body){return '<section class="feature-panel"><h2>'+title+'</h2>'+body+'</section>'}
