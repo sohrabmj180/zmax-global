@@ -7,7 +7,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let isSignUp = false;
 let currentUser = null;
-let currentImageUrl = null;
+let currentImageUrl = null;\nlet allTrades = [];
 
 function message(id, text, isError = false) {
   const el = $(id);
@@ -172,7 +172,7 @@ async function loadTrades() {
     $('tradeList').textContent = 'خطا در دریافت اطلاعات: ' + error.message;
     return;
   }
-  const trades = data || [];
+  const trades = data || [];\n  allTrades = trades;
   const wins = trades.filter(t => t.result === 'سود').length;
   const losses = trades.filter(t => t.result === 'ضرر').length;
   $('statTotal').textContent = trades.length.toLocaleString('fa-IR');
@@ -190,7 +190,7 @@ async function loadTrades() {
   }
   for (const trade of trades) {
     const card = document.createElement('article');
-    card.className = 'trade-item';
+    card.className = 'trade-item';\n    card.dataset.symbol = String(trade.symbol || '').toLowerCase();\n    card.dataset.result = trade.result || '';\n    card.dataset.date = trade.trade_date || '';
     const top = document.createElement('div');
     top.className = 'trade-top';
     const title = document.createElement('strong');
@@ -255,6 +255,34 @@ async function loadTrades() {
     list.append(card);
   }
 }
+function applyJournalFilters(){
+  const q=$('tradeSearch').value.trim().toLowerCase();
+  const result=$('tradeResultFilter').value;
+  const period=$('tradePeriodFilter').value;
+  const cutoff=period==='all'?0:Date.now()-Number(period)*86400000;
+  let shown=0;
+  document.querySelectorAll('#tradeList .trade-item').forEach(card=>{
+    const time=Date.parse(card.dataset.date||'')||0;
+    const visible=(!q||card.dataset.symbol.includes(q))&&(result==='all'||card.dataset.result===result)&&(!cutoff||(time>=cutoff&&time<=Date.now()+86400000));
+    card.hidden=!visible;if(visible)shown++;
+  });
+  $('tradeFilterCount').textContent=shown.toLocaleString('fa-IR')+' از '+allTrades.length.toLocaleString('fa-IR')+' معامله';
+}
+function exportTradesCsv(){
+  const q=$('tradeSearch').value.trim().toLowerCase(),result=$('tradeResultFilter').value,period=$('tradePeriodFilter').value;
+  const cutoff=period==='all'?0:Date.now()-Number(period)*86400000;
+  const rows=allTrades.filter(t=>(!q||String(t.symbol||'').toLowerCase().includes(q))&&(result==='all'||t.result===result)&&(!cutoff||((Date.parse(t.trade_date||'')||0)>=cutoff)));
+  if(!rows.length){message('tradeMessage','برای خروجی گرفتن، معامله‌ای در فیلتر فعلی وجود ندارد.',true);return;}
+  const headers=['نماد','جهت','تاریخ','نتیجه','قیمت ورود','قیمت خروج','حد ضرر','حد سود','حجم','ریسک درصد','سود و زیان','استراتژی','احساسات','اشتباهات','یادداشت'];
+  const values=rows.map(t=>[t.symbol,t.direction,t.trade_date,t.result,t.entry_price,t.exit_price,t.stop_loss,t.take_profit,t.lot_size,t.risk_percent,t.profit_loss,t.strategy,(t.emotions||[]).join('، '),(t.mistakes||[]).join('، '),t.notes]);
+  const csv='\\uFEFF'+[headers,...values].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const link=document.createElement('a');link.href=url;link.download='ZMAX-trading-journal.csv';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+$('tradeSearch').addEventListener('input',applyJournalFilters);
+$('tradeResultFilter').addEventListener('change',applyJournalFilters);
+$('tradePeriodFilter').addEventListener('change',applyJournalFilters);
+$('exportTrades').addEventListener('click',exportTradesCsv);
 $('refreshTrades').addEventListener('click', loadTrades);
 
 const { data: sessionData } = await supabase.auth.getSession();
