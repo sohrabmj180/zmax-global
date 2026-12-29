@@ -10,7 +10,7 @@ const configs=[
 {key:'nas100',name:'نزدک ۱۰۰',symbol:'NASDAQ',files:[['a2_nas100_signal.json','الگوی A','M5']],logs:['a2_nas100_log.csv'],errors:['error_a2_nas100.json']},
 {key:'brent',name:'نفت برنت',symbol:'UKOIL',files:[['gann_status.json','استراتژی گن','M5']],logs:['gann_trades.csv'],errors:['error_gann.json'],gann:true}
 ];
-let user=null,markets=[],marketFeed=null;
+let user=null,markets=[],marketFeed=null,adminUsers=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=v=>{const n=Date.parse(v||'');return Number.isFinite(n)?n:0;};
 const dateText=v=>stamp(v)?new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(v)):'—';
@@ -22,6 +22,27 @@ async function loadBot(c){const [docs,logs,errors]=await Promise.all([Promise.al
 function renderBotRow(m){return '<div class="bot-row"><div class="bot-main"><b>'+esc(m.config.symbol)+' · '+esc(m.config.name)+'</b><small>'+esc(m.detail)+'</small></div><span class="status-pill '+m.status+'">'+esc(m.label)+'</span></div>';}
 function renderBotCard(m){const log=m.logs;const counts=[['سوابق',log.length],['ورودها',log.filter(x=>x.entry_time_utc).length],['حد ضرر',log.filter(x=>x.status==='SL').length],['TP1',log.filter(x=>+(x.tp_hit||0)>=1).length],['TP2',log.filter(x=>+(x.tp_hit||0)>=2).length],['TP3',log.filter(x=>+(x.tp_hit||0)>=3).length]];return '<article class="bot-detail-card"><div class="detail-top"><b>'+esc(m.config.symbol)+' · '+esc(m.config.name)+'</b><span class="status-pill '+m.status+'">'+esc(m.label)+'</span></div><p class="detail-meta">'+esc(m.detail)+'<br>آخرین خروجی: '+dateText(m.latest?.generated_at)+'</p><div class="detail-stats">'+counts.map(x=>'<span>'+x[0]+'<b>'+x[1].toLocaleString('fa-IR')+'</b></span>').join('')+'</div></article>';}
 function renderSignal(s,m){const sell=s.side==='SELL';return '<div class="signal-row"><div class="signal-row-top"><b>'+esc(m.config.symbol)+' · '+(sell?'فروش':'خرید')+'</b><span class="status-pill '+(s.status==='PENDING'?'warn':'ok')+'">'+(s.status==='PENDING'?'در انتظار ورود':'ورود فعال')+'</span></div><div class="signal-prices"><span>ورود <b>'+fmt(s.order)+'</b></span><span>SL <b class="sell">'+fmt(s.sl)+'</b></span><span>TPها <b>'+esc((s.tps||[]).map(fmt).join(' / ')||'—')+'</b></span></div><small class="detail-meta">'+esc(s.source||'')+' · '+esc(s.timeframe||'')+' · '+dateText(s.created||s.entry_time)+'</small></div>';}
+function renderUsers(){
+ const q=($('userSearch')?.value||'').trim().toLowerCase();
+ const filtered=adminUsers.filter(u=>(u.email||'').toLowerCase().includes(q));
+ $('userCount').textContent=filtered.length.toLocaleString('fa-IR')+' کاربر';
+ $('userList').innerHTML=filtered.length?filtered.map(u=>'<article class="user-row"><div class="user-row-main"><b>'+esc(u.email||'بدون ایمیل')+'</b><small>عضویت: '+dateText(u.created_at)+' · آخرین ورود: '+dateText(u.last_sign_in_at)+'</small></div><span class="status-pill '+(u.app_role==='admin'?'ok':'warn')+'">'+(u.app_role==='admin'?'مدیر':'کاربر')+'</span></article>').join(''):'<div class="empty">کاربری با این مشخصات پیدا نشد.</div>';
+}
+async function loadUsers(){
+ if(!user)return;
+ $('userMessage').textContent='در حال دریافت فهرست کاربران...';
+ $('userList').innerHTML='<div class="loading">در حال بارگذاری...</div>';
+ const {data,error}=await supabase.rpc('admin_list_users');
+ if(error){
+  $('userMessage').textContent='اتصال فهرست کاربران هنوز راه‌اندازی نشده است. فایل supabase/admin-users-setup.sql را یک‌بار در SQL Editor اجرا کن. ('+error.message+')';
+  $('userList').innerHTML='<div class="empty">فهرست کاربران هنوز فعال نشده است.</div>';
+  $('userCount').textContent='—';
+  return;
+ }
+ adminUsers=Array.isArray(data)?data:[];
+ $('userMessage').textContent='فهرست کاربران با موفقیت دریافت شد.';
+ renderUsers();
+}
 function renderMarketCards(){const items=marketFeed?.items||[];$('marketDetails').innerHTML=items.length?items.map(x=>'<article class="market-card"><b>'+esc(x.name?.fa||x.id)+'</b><div class="market-price">'+fmt(x.price)+' <small>'+esc(x.unit||'')+'</small></div><div class="market-meta"><span>منبع: '+esc(x.source||'—')+'</span><span class="status-pill '+(x.stale?'warn':'ok')+'">'+(x.stale?'قدیمی':'تازه')+'</span></div><div class="market-meta"><span>زمان: '+dateText(x.updated_utc)+'</span><span>منابع: '+esc(x.sources??'—')+'</span></div></article>').join(''):'<div class="empty">فید قیمت بازار در دسترس نیست.</div>';}
 function render(){const connected=markets.filter(x=>x.status==='ok').length,signals=markets.reduce((n,x)=>n+x.signals.length,0),items=marketFeed?.items||[];$('statConnected').textContent=connected.toLocaleString('fa-IR')+' / ۴';$('statSignals').textContent=signals.toLocaleString('fa-IR');$('statMarkets').textContent=items.filter(x=>x.price!==null&&x.price!==undefined).length.toLocaleString('fa-IR');$('statUpdated').textContent=dateText(marketFeed?.fetched_utc);$('overviewBots').innerHTML=markets.map(renderBotRow).join('');$('botDetails').innerHTML=markets.map(renderBotCard).join('');const all=markets.flatMap(m=>m.signals.map(s=>({s,m})));$('overviewSignals').innerHTML=all.length?all.slice(0,4).map(x=>renderSignal(x.s,x.m)).join(''):'<div class="empty">در حال حاضر سیگنال فعال و تازه‌ای وجود ندارد.</div>';$('signalDetails').innerHTML=all.length?all.map(x=>renderSignal(x.s,x.m)).join(''):'<div class="empty">سیگنال فعال یا در انتظار ورود دریافت نشد.</div>';renderMarketCards();$('lastRefresh').textContent='آخرین بررسی: '+dateText(new Date().toISOString());}
 async function refresh(){if(!user)return;$('connectionState').textContent='در حال بروزرسانی';markets=await Promise.all(configs.map(loadBot));try{const r=await fetch('./market-data.json?v='+Date.now(),{cache:'no-store'});marketFeed=r.ok?await r.json():null;}catch{marketFeed=null;}render();$('connectionState').textContent='متصل';$('connectionState').className='connection-state online';}
@@ -30,8 +51,8 @@ function showDenied(){$('loginPanel').hidden=true;$('deniedPanel').hidden=false;
 async function authorize(session){const u=session?.user;if(!u){showLogin();return;}if(u.app_metadata?.role!=='admin'){user=null;showDenied();return;}user=u;$('loginPanel').hidden=true;$('deniedPanel').hidden=true;$('adminApp').hidden=false;$('logoutBtn').hidden=false;$('adminUserEmail').textContent=u.email||'مدیر';$('connectionState').textContent='دسترسی مدیر تأیید شد';$('connectionState').className='connection-state online';await refresh();}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='در حال بررسی حساب...';try{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;await authorize(data.session);}catch(err){$('loginMessage').textContent=err.message||'ورود ناموفق بود.';}finally{$('loginBtn').disabled=false;}});
 async function logout(){user=null;await supabase.auth.signOut();showLogin('از حساب خارج شدی.');}
-$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);}));
+$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();}));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)authorize(session);else if(!user)showLogin();});
 const {data:{session}}=await supabase.auth.getSession();await authorize(session);
