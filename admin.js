@@ -10,7 +10,7 @@ const configs=[
 {key:'nas100',name:'نزدک ۱۰۰',symbol:'NASDAQ',files:[['a2_nas100_signal.json','الگوی A','M5']],logs:['a2_nas100_log.csv'],errors:['error_a2_nas100.json']},
 {key:'brent',name:'نفت برنت',symbol:'UKOIL',files:[['gann_status.json','استراتژی گن','M5']],logs:['gann_trades.csv'],errors:['error_gann.json'],gann:true}
 ];
-let user=null,markets=[],marketFeed=null,adminUsers=[];
+let user=null,markets=[],marketFeed=null,adminUsers=[],vipMembers=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=v=>{const n=Date.parse(v||'');return Number.isFinite(n)?n:0;};
 const dateText=v=>stamp(v)?new Intl.DateTimeFormat('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(v)):'—';
@@ -28,6 +28,46 @@ function renderUsers(){
  $('userCount').textContent=filtered.length.toLocaleString('fa-IR')+' کاربر';
  $('userList').innerHTML=filtered.length?filtered.map(u=>'<article class="user-row"><div class="user-row-main"><b>'+esc(u.email||'بدون ایمیل')+'</b><small>عضویت: '+dateText(u.created_at)+' · آخرین ورود: '+dateText(u.last_sign_in_at)+'</small></div><span class="status-pill '+(u.app_role==='admin'?'ok':'warn')+'">'+(u.app_role==='admin'?'مدیر':'کاربر')+'</span></article>').join(''):'<div class="empty">کاربری با این مشخصات پیدا نشد.</div>';
 }
+
+function renderVipMembers(){
+ const q=($('vipSearch')?.value||'').trim().toLowerCase();
+ const filtered=vipMembers.filter(v=>(v.email||'').toLowerCase().includes(q));
+ $('vipCount').textContent=filtered.length.toLocaleString('fa-IR')+' حساب';
+ $('vipList').innerHTML=filtered.length?filtered.map(v=>{
+  const active=!!v.is_active;
+  const expiry=v.expires_at?dateText(v.expires_at):'بدون اشتراک';
+  return '<article class="user-row vip-user-row"><div class="user-row-main"><b>'+esc(v.email||'بدون ایمیل')+'</b><small>وضعیت: '+(active?'فعال':'غیرفعال')+' · اعتبار تا: '+expiry+'</small></div><span class="status-pill '+(active?'ok':'warn')+'">'+(active?'VIP فعال':'عادی')+'</span><div class="vip-actions"><button class="refresh-btn" type="button" data-vip-grant="'+esc(v.user_id)+'">فعال‌سازی</button><button class="outline-btn" type="button" data-vip-revoke="'+esc(v.user_id)+'">لغو</button></div></article>';
+ }).join(''):'<div class="empty">کاربری پیدا نشد.</div>';
+ $('vipList').querySelectorAll('[data-vip-grant]').forEach(btn=>btn.addEventListener('click',()=>setVipMembership(btn.dataset.vipGrant,true)));
+ $('vipList').querySelectorAll('[data-vip-revoke]').forEach(btn=>btn.addEventListener('click',()=>setVipMembership(btn.dataset.vipRevoke,false)));
+}
+async function loadVipMembers(){
+ if(!user)return;
+ $('vipMessage').textContent='در حال دریافت فهرست اشتراک‌ها...';
+ $('vipList').innerHTML='<div class="loading">در حال بارگذاری...</div>';
+ const {data,error}=await supabase.rpc('admin_list_vip_members');
+ if(error){
+  $('vipMessage').textContent='برای راه‌اندازی، فایل supabase/vip-membership-setup.sql را در Supabase اجرا کن. ('+error.message+')';
+  $('vipList').innerHTML='<div class="empty">اطلاعات اشتراک هنوز راه‌اندازی نشده است.</div>';
+  $('vipCount').textContent='—';
+  return;
+ }
+ vipMembers=Array.isArray(data)?data:[];
+ $('vipMessage').textContent='فهرست اشتراک‌ها دریافت شد.';
+ renderVipMembers();
+}
+async function setVipMembership(userId,active){
+ const days=Math.floor(Number($('vipDays').value)||30);
+ if(active&&(days<1||days>3650)){ $('vipMessage').textContent='مدت اشتراک باید بین ۱ تا ۳۶۵۰ روز باشد.';return; }
+ const btns=$('vipList').querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+ $('vipMessage').textContent=active?'در حال فعال‌سازی اشتراک...':'در حال لغو اشتراک...';
+ const {error}=await supabase.rpc('admin_set_vip_membership',{p_user_id:userId,p_days:days,p_active:active});
+ btns.forEach(b=>b.disabled=false);
+ if(error){$('vipMessage').textContent='عملیات انجام نشد: '+error.message;return;}
+ $('vipMessage').textContent=active?'اشتراک VIP فعال شد.':'اشتراک VIP لغو شد.';
+ await loadVipMembers();
+}
+
 let siteSettingsLoaded=false;
 async function loadSiteSettings(){
  if(!user)return;
@@ -128,9 +168,9 @@ function showDenied(){$('loginPanel').hidden=true;$('deniedPanel').hidden=false;
 async function authorize(session){const u=session?.user;if(!u){showLogin();return;}if(u.app_metadata?.role!=='admin'){user=null;showDenied();return;}user=u;$('loginPanel').hidden=true;$('deniedPanel').hidden=true;$('adminApp').hidden=false;$('logoutBtn').hidden=false;$('adminUserEmail').textContent=u.email||'مدیر';$('connectionState').textContent='دسترسی مدیر تأیید شد';$('connectionState').className='connection-state online';await refresh();}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='در حال بررسی حساب...';try{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;await authorize(data.session);}catch(err){$('loginMessage').textContent=err.message||'ورود ناموفق بود.';}finally{$('loginBtn').disabled=false;}});
 async function logout(){user=null;await supabase.auth.signOut();showLogin('از حساب خارج شدی.');}
-$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);$('saveSiteSettings').addEventListener('click',saveSiteSettings);
+$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);$('saveSiteSettings').addEventListener('click',saveSiteSettings);$('refreshVip').addEventListener('click',loadVipMembers);$('vipSearch').addEventListener('input',renderVipMembers);
 
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();if(b.dataset.tab==='settings'&&user&&!siteSettingsLoaded)loadSiteSettings();}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();if(b.dataset.tab==='settings'&&user&&!siteSettingsLoaded)loadSiteSettings();if(b.dataset.tab==='vip'&&user)loadVipMembers();}));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)authorize(session);else if(!user)showLogin();});
 const {data:{session}}=await supabase.auth.getSession();await authorize(session);
