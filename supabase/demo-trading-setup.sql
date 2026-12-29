@@ -84,3 +84,29 @@ revoke all on function public.demo_close_trade(uuid,numeric) from public,anon;
 grant execute on function public.demo_get_account() to authenticated;
 grant execute on function public.demo_open_trade(text,text,numeric,numeric,numeric,numeric,numeric) to authenticated;
 grant execute on function public.demo_close_trade(uuid,numeric) to authenticated;
+
+create or replace function public.demo_sync_quotes(p_quotes jsonb)
+returns integer language plpgsql security definer set search_path=public,pg_temp as $$
+declare p record; q numeric; pnl numeric; mult numeric; n integer:=0; should_close boolean;
+begin
+ if auth.uid() is null then raise exception 'ابتدا وارد حساب شو.'; end if;
+ for p in select * from public.demo_positions where user_id=auth.uid() and status='open' for update loop
+  if p_quotes ? p.symbol then
+   q:=nullif(p_quotes->p.symbol->>'price','')::numeric;
+   if q is null or q<=0 then continue; end if;
+   mult:=case when p.symbol='XAUUSD' then 100 when p.symbol='XAGUSD' then 5000 when p.symbol in ('EURUSD','GBPUSD','AUDUSD') then 100000 when p.symbol='UKOIL' then 1000 else 1 end;
+   pnl:=round((q-p.entry_price)*p.volume*mult*(case when p.side='BUY' then 1 else -1 end),2);
+   should_close:=(p.side='BUY' and ((p.stop_loss is not null and q<=p.stop_loss) or (p.take_profit is not null and q>=p.take_profit))) or (p.side='SELL' and ((p.stop_loss is not null and q>=p.stop_loss) or (p.take_profit is not null and q<=p.take_profit)));
+   if should_close then
+    update public.demo_positions set status='closed',current_price=q,exit_price=q,realized_pnl=pnl,unrealized_pnl=0,closed_at=now() where id=p.id;
+    update public.demo_accounts set balance=greatest(0,balance+pnl),updated_at=now() where user_id=auth.uid();
+   else
+    update public.demo_positions set current_price=q,unrealized_pnl=pnl where id=p.id;
+   end if;
+   n:=n+1;
+  end if;
+ end loop;
+ return n;
+end; $$;
+revoke all on function public.demo_sync_quotes(jsonb) from public,anon;
+grant execute on function public.demo_sync_quotes(jsonb) to authenticated;
