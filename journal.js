@@ -20,7 +20,30 @@ function showApp(user) {
   $('journalApp').classList.remove('hidden');
   $('userEmail').textContent = user.email || '';
   loadTrades();
+  loadVipStatus();
 }
+
+async function loadVipStatus(){
+  const statusEl=$('vipStatusText'),expiryEl=$('vipExpiryText');
+  if(!statusEl)return;
+  statusEl.textContent='در حال بررسی وضعیت اشتراک...';
+  expiryEl.textContent='';
+  const {data,error}=await supabase.rpc('my_vip_status');
+  if(error){
+    statusEl.textContent='سامانه اشتراک VIP هنوز راه‌اندازی نشده است.';
+    return;
+  }
+  if(data?.is_active){
+    statusEl.textContent='اشتراک VIP شما فعال است.';
+    statusEl.classList.add('vip-active-text');
+    expiryEl.textContent=data.expires_at?'اعتبار تا: '+formatDate(data.expires_at):'';
+  }else{
+    statusEl.textContent='در حال حاضر اشتراک VIP فعالی برای این حساب ثبت نشده است.';
+    statusEl.classList.remove('vip-active-text');
+    expiryEl.textContent='برای دریافت اشتراک با پشتیبانی ZMAX در ارتباط باش.';
+  }
+}
+
 function showAuth() {
   currentUser = null;
   $('journalApp').classList.add('hidden');
