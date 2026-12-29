@@ -23,19 +23,7 @@
       <p>تصمیم‌هایت را ثبت کن، عملکردت را بررسی کن و از هر معامله درس بگیر.</p>
     </section>
 
-    <section id="authCard" class="j-card auth-card">
-      <div class="card-heading"><div><span class="eyebrow">PERSONAL WORKSPACE</span><h2 id="authTitle">ورود به حساب کاربری</h2></div><span class="lock-icon">▣</span></div>
-      <p class="muted">برای خصوصی ماندن معاملات و تصاویر، ابتدا وارد حساب خودت شو.</p>
-      <form id="authForm" class="j-form">
-        <label>ایمیل<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-        <label>رمز عبور<input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="حداقل ۶ کاراکتر"></label>
-        <button class="gold-btn" id="authSubmit" type="submit">ورود</button>
-      </form>
-      <button class="text-btn" id="authSwitch" type="button">حساب نداری؟ ثبت‌نام کن</button>
-      <p id="authMessage" class="message" role="status"></p>
-    </section>
-
-    <section id="journalApp" class="hidden">
+<section id="journalApp" class="hidden">
       <div class="welcome-row">
         <div><span class="eyebrow">YOUR PRIVATE JOURNAL</span><h2>فضای معاملاتی من</h2><p id="userEmail" class="muted"></p></div>
         <button id="signOut" class="outline-btn" type="button">خروج از حساب</button>
@@ -126,6 +114,8 @@
     </section>
     <footer class="j-footer">© ZMAX Global · ژورنال شخصی معاملات</footer>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="auth.js"></script>
   <script type="module" src="journal.js"></script>
   <script type="module" src="site-settings.js"></script>
 </body>
