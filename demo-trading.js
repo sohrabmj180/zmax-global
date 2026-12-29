@@ -35,6 +35,7 @@ async function loadQuotes(){
   quotes=received;
   renderMarket();
   await loadPositions();
+  await loadAccount();
   $('feedStatus').textContent='فید متصل · '+valid.length+' نماد';
   $('quoteUpdated').textContent='آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');
   const q=quotes[$('orderSymbol').value];
