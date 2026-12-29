@@ -6,6 +6,7 @@ $('menuToggle').addEventListener('click', () => nav.classList.toggle('open'));
 nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
 $('year').textContent = new Date().getFullYear();
 
+if ($('tradingview_chart') && $('symbolSelect') && $('chartSymbolGrid')) {
 const chartGroups = {
   forex: [
     ['EURUSD','یورو / دلار','FX:EURUSD'],['GBPUSD','پوند / دلار','FX:GBPUSD'],
@@ -97,8 +98,11 @@ document.querySelectorAll('.chart-market-tab').forEach(tab => {
 $('symbolSelect').addEventListener('change', event => chooseChartSymbol(event.target.value));
 renderChartGroup('forex');
 
+}
+
 // Market prices are embedded directly from official TradingView widgets in index.html.
 
+if ($('watchList') && $('watchInput') && $('addWatch') && $('riskPercent') && $('capital')) {
 function loadWatchlist() {
   const items = JSON.parse(localStorage.getItem('zmax_watchlist') || '["XAUUSD","BTCUSDT"]');
   $('watchList').innerHTML = '';
@@ -197,6 +201,8 @@ function calcRisk() {
 $('capital').addEventListener('input', calcRisk);
 $('riskPercent').addEventListener('input', calcRisk);
 
+
+}
 
 /* ==========================================================
    ZMAX READ-ONLY SIGNAL FEED
