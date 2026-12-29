@@ -50,7 +50,27 @@
     const title=document.createElement('div');title.className='zmax-panel-title';title.textContent='اطلاعات حساب کاربری';
     const logout=document.createElement('button');logout.className='zmax-logout';logout.type='button';logout.textContent='خروج از حساب کاربری';
     logout.addEventListener('click',async()=>{logout.disabled=true;logout.textContent='در حال خروج...';const {error}=await client.auth.signOut();if(error){logout.disabled=false;logout.textContent='خطا در خروج؛ دوباره تلاش کن';}else location.replace(LOGIN_PAGE);});
-    panel.append(title,row('نام',firstName),row('نام خانوادگی',lastName),row('ایمیل',user.email),logout);
+    const firstRow=row('نام',firstName),lastRow=row('نام خانوادگی',lastName);
+    panel.append(title,firstRow,lastRow,row('ایمیل',user.email));
+    if(!firstName || !lastName){
+      const edit=document.createElement('div');edit.style.marginTop='12px';
+      const hint=document.createElement('small');hint.textContent='برای تکمیل پروفایل، نام و نام خانوادگی را وارد کن.';hint.style.cssText='display:block;color:#d9bd7a;font-size:10px;margin-bottom:7px';
+      const firstInput=document.createElement('input');firstInput.type='text';firstInput.placeholder='نام';firstInput.value=firstName;firstInput.autocomplete='given-name';
+      const lastInput=document.createElement('input');lastInput.type='text';lastInput.placeholder='نام خانوادگی';lastInput.value=lastName;lastInput.autocomplete='family-name';
+      [firstInput,lastInput].forEach(input=>input.style.cssText='display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #34465d;border-radius:8px;background:#071321;color:#fff;font:12px Vazirmatn,sans-serif');
+      const save=document.createElement('button');save.type='button';save.textContent='ذخیره نام و نام خانوادگی';save.style.cssText='width:100%;margin-top:5px;padding:9px;border:0;border-radius:8px;background:#c5a45b;color:#101827;font:700 11px Vazirmatn,sans-serif';
+      save.addEventListener('click',async()=>{
+        const f=firstInput.value.trim(),l=lastInput.value.trim();
+        if(!f||!l){hint.textContent='هر دو فیلد نام و نام خانوادگی را تکمیل کن.';return;}
+        save.disabled=true;save.textContent='در حال ذخیره...';
+        const {data,error}=await client.auth.updateUser({data:{first_name:f,last_name:l,full_name:(f+' '+l).trim()}});
+        if(error){hint.textContent='ذخیره انجام نشد: '+error.message;save.disabled=false;save.textContent='ذخیره نام و نام خانوادگی';return;}
+        firstRow.querySelector('b').textContent=f;lastRow.querySelector('b').textContent=l;
+        edit.remove();
+      });
+      edit.append(hint,firstInput,lastInput,save);panel.append(edit);
+    }
+    panel.append(logout);
     toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});
     document.addEventListener('click',event=>{if(!wrap.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
