@@ -10,8 +10,7 @@ const moneyLive=n=>(Number(n)||0).toLocaleString('en-US',{style:'currency',curre
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,t,error=false){$(id).textContent=t;$(id).classList.toggle('error',error)}
 function showAuth(){location.replace('login.html?next=demo-trading.html')}
-function showApp(u){user=u;$('demoApp').classList.remove('hidden');$('demoSignOut').classList.remove('hidden');loadAccount();loadPositions();loadQuotes();if(quoteTimer)clearInterval(quoteTimer);quoteTimer=setInterval(loadQuotes,60000)}
-$('demoSignOut').onclick=async()=>{await sb.auth.signOut();location.replace('login.html')};
+function showApp(u){user=u;$('demoApp').classList.remove('hidden');loadAccount();loadPositions();loadQuotes();if(quoteTimer)clearInterval(quoteTimer);quoteTimer=setInterval(loadQuotes,60000)}
 sb.auth.onAuthStateChange((event,s)=>{if(s?.user&&!user)showApp(s.user);else if(event==='SIGNED_OUT')showAuth()});
 async function loadAccount(){const {data,error}=await sb.rpc('demo_get_account');if(error){msg('orderMessage','خطای حساب دمو: '+error.message,true);return}account=data;renderAccount()}
 async function loadPositions(){const {data,error}=await sb.from('demo_positions').select('*').order('opened_at',{ascending:false});if(error){$('openPositions').innerHTML='<div class="demo-empty">جدول معاملات هنوز راه‌اندازی نشده است.</div>';return}positions=data||[];renderPositions()}
