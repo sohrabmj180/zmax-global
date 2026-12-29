@@ -1,40 +1,17 @@
 const SUPABASE_URL='https://nkeqagtgxcmturwjcpxk.supabase.co';
 const SUPABASE_KEY='sb_publishable_eqUvm0iq-xqPOydYCX6hUg_mE0qnd1p';
 const $=id=>document.getElementById(id);
-const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
-if(!sb){document.addEventListener('DOMContentLoaded',()=>{const m=$('authMessage');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا دسترسی به سرویس را بررسی و صفحه را دوباره بارگذاری کن.';m.classList.add('error')}});throw new Error('Supabase browser library is unavailable');}
+const sb=window.zmaxSupabase;
+if(!sb){location.replace('login.html?next=demo-trading.html');throw new Error('ZMAX session is required');}
 const symbols=[['XAUUSD','طلا','OANDA:XAUUSD','XAU/USD'],['XAGUSD','نقره','OANDA:XAGUSD','XAG/USD'],['BTCUSD','بیت‌کوین','BITSTAMP:BTCUSD','BTC/USD'],['ETHUSD','اتریوم','BITSTAMP:ETHUSD','ETH/USD'],['EURUSD','یورو / دلار','FX:EURUSD','EUR/USD'],['GBPUSD','پوند / دلار','FX:GBPUSD','GBP/USD'],['AUDUSD','دلار استرالیا','FX:AUDUSD','AUD/USD'],['UKOIL','نفت برنت','TVC:UKOIL','BRENT'],['NAS100','نزدک ۱۰۰','TVC:NDX','NDX'],['US30','داوجونز','TVC:DJI','DJI']];
 let user=null,signup=false,quotes={},positions=[],account=null,side='BUY',quoteTimer=null;
 const money=n=>(Number(n)||0).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
 const moneyLive=n=>(Number(n)||0).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:4,maximumFractionDigits:4});
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(id,t,error=false){$(id).textContent=t;$(id).classList.toggle('error',error)}
-function showAuth(){user=null;$('demoAuth').classList.remove('hidden');$('demoApp').classList.add('hidden');$('demoSignOut').classList.add('hidden')}
+function showAuth(){location.replace('login.html?next=demo-trading.html')}
 function showApp(u){user=u;$('demoAuth').classList.add('hidden');$('demoApp').classList.remove('hidden');$('demoSignOut').classList.remove('hidden');loadAccount();loadPositions();loadQuotes();if(quoteTimer)clearInterval(quoteTimer);quoteTimer=setInterval(loadQuotes,60000)}
-function authNotice(message,error=false,allowResend=false){
- const el=$('authMessage');el.textContent=message;el.classList.toggle('error',error);
- let resend=$('resendConfirmEmail');if(resend)resend.remove();
- if(allowResend){resend=document.createElement('button');resend.id='resendConfirmEmail';resend.type='button';resend.className='demo-link';resend.textContent='ارسال مجدد ایمیل تأیید';resend.onclick=async()=>{const email=$('demoEmail').value.trim();if(!email){authNotice('ابتدا ایمیل را وارد کن.',true);return}resend.disabled=true;const {error}=await sb.auth.resend({type:'signup',email});if(error)authNotice('ارسال ایمیل انجام نشد: '+error.message,true,true);else authNotice('درخواست ارسال مجدد ثبت شد؛ صندوق ورودی و پوشه Spam را بررسی کن.',false,true)};el.insertAdjacentElement('afterend',resend)}
-}
-$('authToggle').onclick=()=>{signup=!signup;$('authHeading').textContent=signup?'ساخت حساب کاربری':'ورود به حساب کاربری';$('authSubmit').textContent=signup?'ثبت‌نام':'ورود به حساب';$('authToggle').textContent=signup?'قبلاً حساب ساخته‌ای؟ وارد شو':'حساب نداری؟ ثبت‌نام کن';authNotice('')};
-$('demoAuthForm').onsubmit=async e=>{
- e.preventDefault();$('authSubmit').disabled=true;
- const email=$('demoEmail').value.trim(),password=$('demoPassword').value;
- try{
-  const r=signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
-  if(r.error)throw r.error;
-  if(r.data.session&&r.data.user){showApp(r.data.user);authNotice('')}
-  else if(signup){authNotice('حساب ایجاد شد، اما تأیید ایمیل در Supabase فعال است. لینک ارسال‌شده به ایمیل را باز کن؛ سپس به همین صفحه برگرد و با همان ایمیل و رمز وارد شو. پوشه Spam را هم بررسی کن.',false,true)}
-  else{authNotice('ورود کامل نشد؛ برای این حساب هنوز نشست ورود ایجاد نشده است. اگر ایمیل تأیید نشده، لینک تأیید را باز کن.',true,true)}
- }catch(e){
-  const raw=String(e?.message||e);
-  if(/already registered|user already exists/i.test(raw))authNotice('این ایمیل قبلاً حساب دارد. حالت ثبت‌نام را خاموش کن و از «ورود به حساب» استفاده کن.',true);
-  else if(/email not confirmed/i.test(raw))authNotice('ایمیل این حساب هنوز تأیید نشده است. ایمیل تأیید را باز کن یا دوباره ارسالش کن.',true,true);
-  else if(/invalid login credentials/i.test(raw))authNotice('ایمیل یا رمز عبور درست نیست. اگر قبلاً حساب ساخته‌ای، حالت ورود را انتخاب کن؛ ثبت‌نام دوباره لازم نیست.',true);
-  else authNotice('خطای ورود: '+raw,true);
- }finally{$('authSubmit').disabled=false}
-};
-$('demoSignOut').onclick=async()=>{await sb.auth.signOut();if(quoteTimer)clearInterval(quoteTimer);showAuth()};
+$('demoSignOut').onclick=async()=>{await sb.auth.signOut();location.replace('login.html')};
 sb.auth.onAuthStateChange((event,s)=>{if(s?.user&&!user)showApp(s.user);else if(event==='SIGNED_OUT')showAuth()});
 async function loadAccount(){const {data,error}=await sb.rpc('demo_get_account');if(error){msg('authMessage','ابتدا فایل SQL راه‌اندازی معاملات دمو را در Supabase اجرا کن: '+error.message,true);return}account=data;renderAccount()}
 async function loadPositions(){const {data,error}=await sb.from('demo_positions').select('*').order('opened_at',{ascending:false});if(error){$('openPositions').innerHTML='<div class="demo-empty">جدول معاملات هنوز راه‌اندازی نشده است.</div>';return}positions=data||[];renderPositions()}
