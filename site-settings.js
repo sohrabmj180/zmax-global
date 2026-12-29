@@ -21,7 +21,7 @@ function addStyles() {
     .zmax-announcement{display:none;position:relative;z-index:20;padding:11px 16px;text-align:center;background:linear-gradient(90deg,#172b47,#243c5b);color:#fff;border-bottom:1px solid rgba(231,189,103,.35);font-size:13px;line-height:1.9}
     .zmax-announcement.is-visible{display:block}.zmax-announcement-inner{max-width:1180px;margin:auto}.zmax-announcement strong{color:#e7bd67;margin-left:6px}
     .zmax-contact-links{position:fixed;z-index:50;bottom:18px;left:16px;display:flex;gap:8px;flex-wrap:wrap}
-    .zmax-contact-links a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid rgba(231,189,103,.5);border-radius:24px;background:#0b1a2e;color:#f4f5f8;text-decoration:none;font:600 11px/1.5 inherit;box-shadow:0 6px 22px #0005}
+    .zmax-contact-links a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid rgba(231,189,103,.5);border-radius:24px;background:#0b1a2e;color:#f4f5f8;text-decoration:none;font-family:inherit;font-size:11px;font-weight:600;line-height:1.5;box-shadow:0 6px 22px #0005}
     .zmax-contact-links a:hover{background:#19304d;border-color:#e7bd67}
     @media(max-width:600px){.zmax-announcement{font-size:11px;padding:9px 12px}.zmax-contact-links{left:10px;bottom:10px;gap:6px}.zmax-contact-links a{font-size:10px;padding:7px 10px;min-height:34px}}
   `;
