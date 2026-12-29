@@ -15,7 +15,7 @@ const pick=(...keys)=>{for(const k of keys){if(data[k]!==undefined&&data[k]!==nu
 const side=String(pick('side','direction','signal','type')).toUpperCase(),buy=/BUY|LONG/.test(side),sell=/SELL|SHORT/.test(side);
 const status=pick('status','state','result','message');
 const time=pick('updated_at','timestamp','time','created_at','time_utc');
-rows+='<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td><span class="feature-tag '+(buy?'buy':sell?'sell':'warn')+'">'+(buy?'BUY':sell?'SELL':side)+'</span></td><td>'+pick('entry','entry_price','price')+'</td><td>'+pick('sl','stop_loss','stopLoss')+'</td><td>'+[pick('tp1','target1'),pick('tp2','target2'),pick('tp3','target3')].join(' / ')+'</td><td>'+status+'</td><td>'+time+'</td></tr>';
+rows+='<tr><td>'+d[0]+'</td><td>'+d[1]+'</td><td><span class="feature-tag '+(buy?'buy':sell?'sell':'warn')+'">'+esc(buy?'BUY':sell?'SELL':side)+'</span></td><td>'+esc(pick('entry','entry_price','price'))+'</td><td>'+esc(pick('sl','stop_loss','stopLoss'))+'</td><td>'+[pick('tp1','target1'),pick('tp2','target2'),pick('tp3','target3')].map(esc).join(' / ')+'</td><td>'+esc(status)+'</td><td>'+esc(time)+'</td></tr>';
 });body.innerHTML=rows||'<tr><td colspan="8">هنوز خروجی قابل نمایشی وجود ندارد.</td></tr>';
 }).catch(()=>{const b=$('signalTable');if(b)b.innerHTML='<tr><td colspan="8">خطا در دریافت داده‌ها.</td></tr>'});
 }
