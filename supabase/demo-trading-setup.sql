@@ -46,7 +46,7 @@ begin
 end; $$;
 create or replace function public.demo_open_trade(p_symbol text,p_side text,p_volume numeric,p_entry_price numeric,p_stop_loss numeric default null,p_take_profit numeric default null,p_spread numeric default 0)
 returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
-declare uid uuid:=auth.uid(); aid public.demo_accounts; tid uuid; mult numeric:=1; m numeric;
+declare uid uuid:=auth.uid(); aid public.demo_accounts; tid uuid; mult numeric:=1; m numeric; reserved numeric:=0;
 begin
  if uid is null then raise exception 'ابتدا وارد حساب شو.'; end if;
  if upper(p_side) not in ('BUY','SELL') then raise exception 'جهت معامله نامعتبر است.'; end if;
@@ -59,7 +59,8 @@ begin
  insert into public.demo_accounts(user_id) values(uid) on conflict(user_id) do nothing;
  select * into aid from public.demo_accounts where user_id=uid for update;
  m:=round((p_entry_price*p_volume*mult)/100,2);
- if m>aid.balance then raise exception 'موجودی آزاد برای این حجم کافی نیست.'; end if;
+ select coalesce(sum(margin),0) into reserved from public.demo_positions where user_id=uid and status='open';
+ if m+reserved>aid.balance then raise exception 'موجودی آزاد برای این حجم کافی نیست.'; end if;
  insert into public.demo_positions(user_id,symbol,side,volume,entry_price,current_price,stop_loss,take_profit,spread,margin)
  values(uid,p_symbol,upper(p_side),p_volume,p_entry_price,p_entry_price,p_stop_loss,p_take_profit,greatest(coalesce(p_spread,0),0),m) returning id into tid;
  return tid;
