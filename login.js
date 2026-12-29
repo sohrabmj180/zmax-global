@@ -15,12 +15,21 @@ function note(text,error=false){$('message').textContent=text;$('message').class
 if(!client){note('کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کن.',true)}
 else{
  client.auth.getSession().then(({data})=>{if(data.session)location.replace(destination)});
- $('toggle').onclick=()=>{signup=!signup;$('heading').textContent=signup?'ساخت حساب کاربری':'ورود به حساب ZMAX';$('submit').textContent=signup?'ثبت‌نام و ورود':'ورود به ZMAX';$('toggle').textContent=signup?'قبلاً حساب داری؟ وارد شو':'حساب نداری؟ ثبت‌نام کن';$('password').autocomplete=signup?'new-password':'current-password';note('')};
+ $('toggle').onclick=()=>{signup=!signup;
+  $('heading').textContent=signup?'ساخت حساب کاربری':'ورود به حساب ZMAX';
+  $('intro').textContent=signup?'برای ساخت حساب، نام و نام خانوادگی، ایمیل و رمز عبور را وارد کن.':'برای ورود فقط ایمیل و رمز عبور حساب ZMAX را وارد کن.';
+  $('firstNameField').hidden=!signup;$('lastNameField').hidden=!signup;
+  $('firstName').required=signup;$('lastName').required=signup;
+  $('submit').textContent=signup?'ثبت‌نام و ورود':'ورود به ZMAX';
+  $('toggle').textContent=signup?'قبلاً حساب داری؟ وارد شو':'حساب نداری؟ ثبت‌نام کن';
+  $('password').autocomplete=signup?'new-password':'current-password';note('')
+};
  $('loginForm').onsubmit=async e=>{
   e.preventDefault();$('submit').disabled=true;note(signup?'در حال ساخت حساب...':'در حال ورود...');
   try{
    const email=$('email').value.trim(),password=$('password').value;
-   const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:new URL(destination,location.href).href}}):await client.auth.signInWithPassword({email,password});
+   const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim();
+   const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:new URL(destination,location.href).href,data:{first_name:firstName,last_name:lastName,full_name:(firstName+' '+lastName).trim()}}}):await client.auth.signInWithPassword({email,password});
    if(result.error)throw result.error;
    if(result.data.session){note('ورود موفق بود؛ در حال انتقال...');location.replace(destination)}
    else if(signup)note('حساب ساخته شد. لینک تأیید ارسال‌شده به ایمیلت را باز کن؛ سپس به این صفحه برگرد و وارد شو.');
