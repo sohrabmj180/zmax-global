@@ -8,7 +8,7 @@ const requested=params.get('next')||'index.html';
 function safeNext(value){
  if(!value||value.startsWith('//')||value.includes('://')||value.startsWith('/')||value.includes('\\\\'))return 'index.html';
  const clean=value.split(/[?#]/)[0];
- return /^[a-z0-9-]+\\.html$/i.test(clean)?value:'index.html';
+ return /^[a-z0-9-]+\.html$/i.test(clean)?value:'index.html';
 }
 const destination=safeNext(requested);
 function note(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error)}
@@ -23,7 +23,7 @@ else{
  $('toggle').onclick=()=>{
   signup=!signup;
   $('heading').textContent=signup?'ساخت حساب کاربری':'ورود به حساب ZMAX';
-  $('intro').textContent=signup?'برای ساخت حساب، نام، نام خانوادگی، ایمیل و رمز عبور را وارد کن. پس از ثبت‌نام، ایمیلت را برای تأیید بررسی کن.':'برای ورود فقط ایمیل و رمز عبور حساب ZMAX را وارد کن.';
+  $('intro').textContent=signup?'برای ساخت حساب، نام، نام خانوادگی، ایمیل و رمز عبور را وارد کن. پس از ثبت‌نام، مستقیماً وارد حساب ZMAX می‌شوی.':'برای ورود فقط ایمیل و رمز عبور حساب ZMAX را وارد کن.';
   $('firstNameField').hidden=!signup;$('lastNameField').hidden=!signup;
   $('firstName').required=signup;$('lastName').required=signup;
   $('confirmPasswordField').hidden=!signup;$('confirmPassword').required=signup;
@@ -48,11 +48,11 @@ else{
     note('در حال ساخت حساب کاربری...');
     const {data,error}=await client.auth.signUp({
      email,password,
-     options:{data:{first_name:firstName,last_name:lastName,full_name:(firstName+' '+lastName).trim()},emailRedirectTo:new URL(destination,location.href).href}
+     options:{data:{first_name:firstName,last_name:lastName,full_name:(firstName+' '+lastName).trim()}}
     });
     if(error)throw error;
-    if(data.session){note('برای تکمیل ثبت‌نام، تأیید ایمیل لازم است.');showVerification();return;}
-    showVerification();
+    if(data.session){note('ثبت‌نام موفق بود؛ در حال ورود...');location.replace(destination);return;}
+    throw new Error('حساب ساخته شد، اما تأیید ایمیل هنوز در Supabase فعال است. برای ورود بدون تأیید، گزینه Confirm email را در تنظیمات احراز هویت Supabase خاموش کن و دوباره تلاش کن.');
    }else{
     note('در حال ورود...');
     const {data,error}=await client.auth.signInWithPassword({email,password});
