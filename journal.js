@@ -7,7 +7,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = id => document.getElementById(id);
 let isSignUp = false;
 let currentUser = null;
-let currentImageUrl = null;\nlet allTrades = [];
+let currentImageUrl = null;
+let allTrades = [];
 
 function message(id, text, isError = false) {
   const el = $(id);
@@ -172,7 +173,8 @@ async function loadTrades() {
     $('tradeList').textContent = 'خطا در دریافت اطلاعات: ' + error.message;
     return;
   }
-  const trades = data || [];\n  allTrades = trades;
+  const trades = data || [];
+  allTrades = trades;
   const wins = trades.filter(t => t.result === 'سود').length;
   const losses = trades.filter(t => t.result === 'ضرر').length;
   $('statTotal').textContent = trades.length.toLocaleString('fa-IR');
@@ -190,7 +192,10 @@ async function loadTrades() {
   }
   for (const trade of trades) {
     const card = document.createElement('article');
-    card.className = 'trade-item';\n    card.dataset.symbol = String(trade.symbol || '').toLowerCase();\n    card.dataset.result = trade.result || '';\n    card.dataset.date = trade.trade_date || '';
+    card.className = 'trade-item';
+    card.dataset.symbol = String(trade.symbol || '').toLowerCase();
+    card.dataset.result = trade.result || '';
+    card.dataset.date = trade.trade_date || '';
     const top = document.createElement('div');
     top.className = 'trade-top';
     const title = document.createElement('strong');
@@ -275,7 +280,8 @@ function exportTradesCsv(){
   if(!rows.length){message('tradeMessage','برای خروجی گرفتن، معامله‌ای در فیلتر فعلی وجود ندارد.',true);return;}
   const headers=['نماد','جهت','تاریخ','نتیجه','قیمت ورود','قیمت خروج','حد ضرر','حد سود','حجم','ریسک درصد','سود و زیان','استراتژی','احساسات','اشتباهات','یادداشت'];
   const values=rows.map(t=>[t.symbol,t.direction,t.trade_date,t.result,t.entry_price,t.exit_price,t.stop_loss,t.take_profit,t.lot_size,t.risk_percent,t.profit_loss,t.strategy,(t.emotions||[]).join('، '),(t.mistakes||[]).join('، '),t.notes]);
-  const csv='\uFEFF'+[headers,...values].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const csv='\uFEFF'+[headers,...values].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r
+');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   const link=document.createElement('a');link.href=url;link.download='ZMAX-trading-journal.csv';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 }
