@@ -114,6 +114,13 @@
 
       <section class="j-card history-card">
         <div class="card-heading"><div><span class="eyebrow">TRADE HISTORY</span><h2>تاریخچه معاملات</h2></div><button id="refreshTrades" class="outline-btn" type="button">به‌روزرسانی</button></div>
+        <div class="journal-tools">
+          <input id="tradeSearch" type="search" placeholder="جست‌وجوی نماد، مثل XAUUSD" aria-label="جست‌وجوی نماد">
+          <select id="tradeResultFilter" aria-label="فیلتر نتیجه"><option value="all">همه نتایج</option><option value="سود">سودده</option><option value="ضرر">زیان‌ده</option><option value="سر به سر">سر به سر</option><option value="در جریان">در جریان</option></select>
+          <select id="tradePeriodFilter" aria-label="فیلتر بازه زمانی"><option value="all">همه زمان‌ها</option><option value="7">۷ روز اخیر</option><option value="30">۳۰ روز اخیر</option><option value="90">۹۰ روز اخیر</option></select>
+          <button id="exportTrades" class="outline-btn" type="button">خروجی CSV</button>
+          <span id="tradeFilterCount" class="muted" aria-live="polite"></span>
+        </div>
         <div id="tradeList" class="trade-list"><p class="muted">در حال دریافت معاملات...</p></div>
       </section>
     </section>
