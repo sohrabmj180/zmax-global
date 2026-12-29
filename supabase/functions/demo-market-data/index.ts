@@ -16,14 +16,24 @@ Deno.serve(async (req) => {
   if(!apiKey) throw new Error("کلید Twelve Data هنوز در Secrets تابع ثبت نشده است.");
   const body=await req.json();
   const requested=Array.isArray(body.symbols)?body.symbols.filter((s:string)=>typeof s==="string"&&map[s]):[];
+  const batch:Record<string,string>={};
+  for(const s of requested) batch[s]="/quote?symbol="+encodeURIComponent(map[s]);
+  const response=await fetch("https://api.twelvedata.com/batch?apikey="+encodeURIComponent(apiKey),{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(batch)
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.message||"خطا در دریافت داده از Twelve Data");
   const quotes:Record<string,unknown>={};
-  await Promise.all(requested.map(async (symbol:string)=>{
-   const url=new URL("https://api.twelvedata.com/quote");
-   url.searchParams.set("symbol",map[symbol]);url.searchParams.set("apikey",apiKey);
-   const res=await fetch(url);const data=await res.json();
-   if(!res.ok||data.status==="error"||!data.close) return;
-   quotes[symbol]={price:Number(data.close),change:Number(data.percent_change||0),spread:0,datetime:data.datetime||null};
-  }));
+  for(const symbol of requested){
+   const item=result[symbol];
+   const q=item?.data||item;
+   const price=Number(q?.close||q?.price);
+   if(Number.isFinite(price)&&price>0) quotes[symbol]={price,change:Number(q.percent_change||0),spread:0,datetime:q.datetime||null};
+  }
+  if(Object.keys(quotes).length){
+   const {error}=await supabase.rpc("demo_sync_quotes",{p_quotes:quotes});
+   if(error) throw new Error("قیمت دریافت شد اما بروزرسانی معاملات ناموفق بود: "+error.message);
+  }
   return new Response(JSON.stringify({quotes,unsupported:["UKOIL","NAS100","US30"].filter(s=>body.symbols?.includes(s))}),{headers:{...corsHeaders,"Content-Type":"application/json"}});
  } catch(e) {
   return new Response(JSON.stringify({error:e instanceof Error?e.message:"خطای دریافت قیمت"}),{status:400,headers:{...corsHeaders,"Content-Type":"application/json"}});
