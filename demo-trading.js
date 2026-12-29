@@ -1,7 +1,8 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://nkeqagtgxcmturwjcpxk.supabase.co';
 const SUPABASE_KEY='sb_publishable_eqUvm0iq-xqPOydYCX6hUg_mE0qnd1p';
-const sb=createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
+const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
+if(!sb){document.addEventListener('DOMContentLoaded',()=>{const m=$('authMessage');if(m){m.textContent='کتابخانه ورود بارگذاری نشد. اینترنت یا دسترسی به سرویس را بررسی و صفحه را دوباره بارگذاری کن.';m.classList.add('error')}});throw new Error('Supabase browser library is unavailable');}
 const symbols=[['XAUUSD','طلا','OANDA:XAUUSD','XAU/USD'],['XAGUSD','نقره','OANDA:XAGUSD','XAG/USD'],['BTCUSD','بیت‌کوین','BITSTAMP:BTCUSD','BTC/USD'],['ETHUSD','اتریوم','BITSTAMP:ETHUSD','ETH/USD'],['EURUSD','یورو / دلار','FX:EURUSD','EUR/USD'],['GBPUSD','پوند / دلار','FX:GBPUSD','GBP/USD'],['AUDUSD','دلار استرالیا','FX:AUDUSD','AUD/USD'],['UKOIL','نفت برنت','TVC:UKOIL','BRENT'],['NAS100','نزدک ۱۰۰','TVC:NDX','NDX'],['US30','داوجونز','TVC:DJI','DJI']];
 let user=null,signup=false,quotes={},positions=[],account=null,side='BUY',quoteTimer=null;
 const money=n=>(Number(n)||0).toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
