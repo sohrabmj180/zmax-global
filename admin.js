@@ -44,10 +44,31 @@ async function loadUsers(){
  renderUsers();
 }
 
+function getHistoryRows(){
+ return markets.flatMap(m=>m.logs.map(x=>({m,x}))).sort((a,b)=>stamp(b.x.created_utc||b.x.created_at||b.x.entry_time_utc)-stamp(a.x.created_utc||a.x.created_at||a.x.entry_time_utc));
+}
+function filteredHistoryRows(){
+ const q=($('historySearch')?.value||'').trim().toLowerCase();
+ const days=$('historyPeriod')?.value||'all';
+ const cutoff=days==='all'?0:Date.now()-Number(days)*86400000;
+ return getHistoryRows().filter(({m,x})=>{
+  const date=stamp(x.created_utc||x.created_at||x.entry_time_utc);
+  const symbol=(m.config.symbol+' '+m.config.name).toLowerCase();
+  return (!q||symbol.includes(q))&&(!cutoff||(date&&date>=cutoff));
+ });
+}
 function renderSignalHistory(){
- const rows=markets.flatMap(m=>m.logs.map(x=>({m,x}))).sort((a,b)=>stamp(b.x.created_utc||b.x.created_at||b.x.entry_time_utc)-stamp(a.x.created_utc||a.x.created_at||a.x.entry_time_utc));
- $('historyCount').textContent=rows.length.toLocaleString('fa-IR')+' سابقه';
- $('signalHistory').innerHTML=rows.length?rows.slice(0,40).map(({m,x})=>{
+ const allRows=getHistoryRows();
+ const rows=filteredHistoryRows();
+ const wins=allRows.filter(({x})=>Number(x.tp_hit||0)>0||/^TP[1-4]$/.test(String(x.status||'').toUpperCase())).length;
+ const losses=allRows.filter(({x})=>String(x.status||'').toUpperCase()==='SL').length;
+ const decided=wins+losses;
+ $('historyCount').textContent=rows.length.toLocaleString('fa-IR')+' از '+allRows.length.toLocaleString('fa-IR')+' سابقه';
+ $('historyTotal').textContent=allRows.length.toLocaleString('fa-IR');
+ $('historyWins').textContent=wins.toLocaleString('fa-IR');
+ $('historyLosses').textContent=losses.toLocaleString('fa-IR');
+ $('historyWinRate').textContent=decided?((wins/decided)*100).toLocaleString('fa-IR',{maximumFractionDigits:1})+'٪':'—';
+ $('signalHistory').innerHTML=rows.length?rows.slice(0,100).map(({m,x})=>{
   const side=(x.side||'').toUpperCase(),status=(x.status||'—').toUpperCase();
   const statusFa=({TP1:'هدف ۱',TP2:'هدف ۲',TP3:'هدف ۳',TP4:'هدف ۴',SL:'حد ضرر',CANCELLED:'لغو شده',ENDED:'بسته شده',ACTIVE:'فعال',PENDING:'در انتظار'})[status]||status;
   const statusClass=['TP1','TP2','TP3','TP4','ENDED'].includes(status)?'ok':['SL','CANCELLED'].includes(status)?'error':'warn';
@@ -56,7 +77,16 @@ function renderSignalHistory(){
   const stop=x.sl||x.stop_loss;
   const hit=Number(x.tp_hit||0);
   return '<article class="history-row"><div class="history-main"><b>'+esc(m.config.symbol)+' · '+(side==='SELL'?'فروش':side==='BUY'?'خرید':'—')+'</b><small>'+dateText(date)+' · شناسه '+esc(x.id??'—')+'</small></div><div class="history-values"><span>ورود <b>'+fmt(entry)+'</b></span><span>حد ضرر <b>'+fmt(stop)+'</b></span><span>اهداف <b>'+hit.toLocaleString('fa-IR')+'</b></span></div><span class="status-pill '+statusClass+'">'+esc(statusFa)+'</span></article>';
- }).join(''):'<div class="empty">هنوز سابقه‌ای برای نمایش دریافت نشده است.</div>';
+ }).join(''):'<div class="empty">با این فیلتر سابقه‌ای پیدا نشد.</div>';
+}
+function exportSignalHistory(){
+ const rows=filteredHistoryRows();
+ const headers=['symbol','side','created_at','entry','stop_loss','status','tp_hit'];
+ const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const lines=[headers.join(','),...rows.map(({m,x})=>[m.config.symbol,x.side,x.created_utc||x.created_at||x.entry_time_utc,x.order||x.entry||x.entry_price,x.sl||x.stop_loss,x.status,x.tp_hit].map(quote).join(','))];
+ const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='zmax-signal-history.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function renderMarketCards(){const items=marketFeed?.items||[];$('marketDetails').innerHTML=items.length?items.map(x=>'<article class="market-card"><b>'+esc(x.name?.fa||x.id)+'</b><div class="market-price">'+fmt(x.price)+' <small>'+esc(x.unit||'')+'</small></div><div class="market-meta"><span>منبع: '+esc(x.source||'—')+'</span><span class="status-pill '+(x.stale?'warn':'ok')+'">'+(x.stale?'قدیمی':'تازه')+'</span></div><div class="market-meta"><span>زمان: '+dateText(x.updated_utc)+'</span><span>منابع: '+esc(x.sources??'—')+'</span></div></article>').join(''):'<div class="empty">فید قیمت بازار در دسترس نیست.</div>';}
 function render(){const connected=markets.filter(x=>x.status==='ok').length,signals=markets.reduce((n,x)=>n+x.signals.length,0),items=marketFeed?.items||[];$('statConnected').textContent=connected.toLocaleString('fa-IR')+' / ۴';$('statSignals').textContent=signals.toLocaleString('fa-IR');$('statMarkets').textContent=items.filter(x=>x.price!==null&&x.price!==undefined).length.toLocaleString('fa-IR');$('statUpdated').textContent=dateText(marketFeed?.fetched_utc);$('overviewBots').innerHTML=markets.map(renderBotRow).join('');$('botDetails').innerHTML=markets.map(renderBotCard).join('');const all=markets.flatMap(m=>m.signals.map(s=>({s,m})));$('overviewSignals').innerHTML=all.length?all.slice(0,4).map(x=>renderSignal(x.s,x.m)).join(''):'<div class="empty">در حال حاضر سیگنال فعال و تازه‌ای وجود ندارد.</div>';$('signalDetails').innerHTML=all.length?all.map(x=>renderSignal(x.s,x.m)).join(''):'<div class="empty">سیگنال فعال یا در انتظار ورود دریافت نشد.</div>';renderSignalHistory();renderMarketCards();$('lastRefresh').textContent='آخرین بررسی: '+dateText(new Date().toISOString());}
@@ -66,7 +96,7 @@ function showDenied(){$('loginPanel').hidden=true;$('deniedPanel').hidden=false;
 async function authorize(session){const u=session?.user;if(!u){showLogin();return;}if(u.app_metadata?.role!=='admin'){user=null;showDenied();return;}user=u;$('loginPanel').hidden=true;$('deniedPanel').hidden=true;$('adminApp').hidden=false;$('logoutBtn').hidden=false;$('adminUserEmail').textContent=u.email||'مدیر';$('connectionState').textContent='دسترسی مدیر تأیید شد';$('connectionState').className='connection-state online';await refresh();}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='در حال بررسی حساب...';try{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;await authorize(data.session);}catch(err){$('loginMessage').textContent=err.message||'ورود ناموفق بود.';}finally{$('loginBtn').disabled=false;}});
 async function logout(){user=null;await supabase.auth.signOut();showLogin('از حساب خارج شدی.');}
-$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);
+$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();}));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
