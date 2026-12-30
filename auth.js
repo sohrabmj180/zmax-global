@@ -14,7 +14,7 @@
     if(event==='SIGNED_OUT'||!session)goLogin();
     else if(session.user){window.zmaxUser=session.user;addGlobalMenu();}
   });
-  const links=[['خانه','index.html'],['سیگنال‌ها','signals.html'],['نقشه حرارتی','heatmap.html'],['داشبورد بازار','market-dashboard.html'],['چارت آنلاین','chart.html'],['استراتژی‌ها','strategies.html'],['واچ‌لیست','watchlist.html'],['تقویم اقتصادی','economic-calendar.html'],['هشدارها','alerts.html'],['مدیریت ریسک','risk-management.html'],['معاملات دمو','demo-trading.html'],['ژورنال معاملاتی','journal.html'],['آکادمی آموزش','academy.html']];
+  const links=[['خانه','index.html'],['سیگنال‌ها','signals.html'],['نقشه حرارتی','heatmap.html'],['داشبورد بازار','market-dashboard.html'],['چارت آنلاین','chart.html'],['استراتژی‌ها','strategies.html'],['واچ‌لیست','watchlist.html'],['تقویم اقتصادی','economic-calendar.html'],['آزمایشگاه بک‌تست','backtest-lab.html'],['هشدارها','alerts.html'],['مدیریت ریسک','risk-management.html'],['معاملات دمو','demo-trading.html'],['ژورنال معاملاتی','journal.html'],['آکادمی آموزش','academy.html']];
   function addGlobalMenu(){
     if(document.getElementById('zmaxAccountMenuLink'))return;
     const nav=document.getElementById('mainNav');
