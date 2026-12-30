@@ -1,10 +1,11 @@
-const CACHE_NAME = "zmax-global-v28";
+const CACHE_NAME = "zmax-global-v29";
 
 const APP_FILES = [
   "./",
   "./index.html",
   "./economic-calendar.html",
   "./market-intelligence.html",
+  "./currency-strength.html",
   "./economic-calendar.js",
   "./assets/economic-calendar-cover.svg",
   "./style.css",
