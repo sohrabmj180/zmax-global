@@ -6,6 +6,7 @@ const APP_FILES = [
   "./economic-calendar.html",
   "./market-intelligence.html",
   "./currency-strength.html",
+  "./market-sentiment.html",
   "./economic-calendar.js",
   "./assets/economic-calendar-cover.svg",
   "./style.css",
