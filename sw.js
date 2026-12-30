@@ -4,6 +4,7 @@ const APP_FILES = [
   "./",
   "./index.html",
   "./economic-calendar.html",
+  "./backtest-lab.html",
   "./market-intelligence.html",
   "./currency-strength.html",
   "./market-sentiment.html",
