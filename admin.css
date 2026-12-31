@@ -8,3 +8,55 @@
 
 .settings-card{display:grid;gap:15px;padding:18px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.settings-field{display:grid;gap:7px}.settings-field label{font-size:11px;color:var(--muted)}.settings-field input,.settings-field select,.settings-field textarea{width:100%;min-width:0;background:#08172a;border:1px solid var(--line);border-radius:9px;color:#fff;padding:11px 13px;font:inherit;font-size:11px;outline:none}.settings-field textarea{resize:vertical;line-height:1.9}.settings-field input:focus,.settings-field select:focus,.settings-field textarea:focus{border-color:var(--gold)}.settings-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.settings-actions .message{font-size:10px;color:var(--muted)}.settings-actions button:disabled{opacity:.55;cursor:wait}
 
+
+
+/* ZMAX admin premium control center */
+.admin-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.admin-wrap{width:min(100% - 48px,1280px);padding-top:38px}
+.page-heading{padding:26px 30px;border:1px solid rgba(231,189,103,.26);border-radius:18px;background:radial-gradient(circle at 8% 0,rgba(231,189,103,.13),transparent 38%),linear-gradient(130deg,#142b48,#0b192d);box-shadow:0 18px 42px #0003}
+.page-heading h1{font-size:clamp(29px,4vw,42px)}
+.admin-tabs{position:sticky;top:76px;z-index:15;display:flex;gap:8px;overflow-x:auto;padding:12px;margin:18px 0 24px;border:1px solid var(--line);border-radius:13px;background:rgba(7,18,37,.92);backdrop-filter:blur(16px)}
+.admin-tabs button{flex:0 0 auto;padding:10px 16px;border:1px solid transparent;border-radius:9px;background:transparent;color:#b9c7d9;font-size:11px;cursor:pointer;transition:.2s}
+.admin-tabs button:hover{border-color:#e7bd6744;color:#fff}
+.admin-tabs button.active{background:linear-gradient(135deg,#e7bd67,#c99b46);color:#101a29;font-weight:800;box-shadow:0 6px 18px #d4ac5633}
+.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stat-card,.panel-card,.bot-detail-card,.signal-detail-card,.market-card{border:1px solid rgba(210,222,240,.15);border-radius:15px;box-shadow:0 12px 30px rgba(0,0,0,.17)}
+.stat-card{padding:20px;background:linear-gradient(145deg,#142944,#0c1a2e)}
+.stat-card b{font-size:clamp(23px,3vw,31px);color:#f1ce85}
+.stat-card small,.stat-card span{font-size:11px;color:#bdc9d9}
+.panel-card{padding:22px;background:linear-gradient(145deg,rgba(18,34,58,.98),rgba(9,22,39,.98))}
+.section-head h2{font-size:20px}
+.section-head p{font-size:11px;color:#b5c3d5}
+.refresh-btn{border-color:#e7bd6766;color:#f1d18d;padding:9px 15px;transition:.2s}
+.refresh-btn:hover{background:#e7bd6718;border-color:#e7bd67;transform:translateY(-1px)}
+.bot-row,.signal-row,.history-row,.user-row{border-color:rgba(210,222,240,.13);border-radius:11px;background:rgba(5,17,32,.36);margin-bottom:9px}
+.bot-row:hover,.signal-row:hover,.history-row:hover,.user-row:hover{border-color:#e7bd6755}
+.bot-detail-card,.signal-detail-card,.market-card{padding:18px;background:linear-gradient(145deg,#142944,#0c1a2e)}
+.status-pill{font-size:10px;padding:5px 10px;border-radius:30px}
+.status-pill.ok{background:#123e35;color:#8ce8c8}.status-pill.warn{background:#40351f;color:#f0d18a}.status-pill.error{background:#482630;color:#ffb6bd}
+.user-tools{margin:14px 0}
+.user-tools input,.history-controls input,.history-controls select,.settings-field input,.settings-field select,.settings-field textarea,.user-access-controls input,.user-access-controls select{min-height:42px;border:1px solid rgba(210,222,240,.2);border-radius:9px;background:#081629;color:#f4f5f8;padding:9px 12px;font:inherit;font-size:11px;outline:none}
+.user-tools input:focus,.history-controls input:focus,.history-controls select:focus,.settings-field input:focus,.settings-field select:focus,.settings-field textarea:focus,.user-access-controls input:focus,.user-access-controls select:focus{border-color:#e7bd67;box-shadow:0 0 0 3px #e7bd671c}
+.subscription-intro{padding:17px 19px;margin:14px 0;border:1px solid rgba(231,189,103,.24);border-radius:12px;background:linear-gradient(120deg,#172d48,#0b192d)}
+.subscription-intro b{display:block;color:#f0d18a;font-size:13px}
+.subscription-intro p{margin:5px 0 0;color:#b8c6d8;font-size:11px}
+.user-access-row{display:grid;grid-template-columns:minmax(200px,1fr) minmax(420px,2fr);gap:18px;padding:17px;margin-bottom:11px;align-items:center}
+.user-row-main{min-width:0;display:flex;flex-direction:column;gap:4px}
+.user-row-main b{overflow-wrap:anywhere;font-size:12px;color:#f4f5f8}
+.user-row-main small{font-size:10px;color:#aebdd0}
+.user-access-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+.user-access-controls label{display:flex;flex-direction:column;gap:5px;color:#b9c7d9;font-size:10px}
+.user-access-controls input,.user-access-controls select{width:100%;min-width:0}
+.user-note-field{grid-column:span 2}
+.user-access-controls button{min-height:40px}
+.user-save-message{grid-column:1/-1;color:#8ce8c8;font-size:10px;min-height:18px}
+.user-footnote{font-size:10px;color:#aebdd0;line-height:2}
+.settings-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#142944,#0c1a2e)}
+.settings-field{margin-bottom:15px}
+.settings-field label{font-size:11px;color:#c4d0df}
+.settings-field input,.settings-field select,.settings-field textarea{width:100%;margin-top:6px}
+.settings-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.admin-footer{border-top:1px solid var(--line);padding-top:18px;margin-top:34px;color:#9eacc0;font-size:10px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #f1d18d;outline-offset:3px}
+@media(max-width:900px){.user-access-row{grid-template-columns:1fr}.user-access-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.admin-wrap{width:calc(100% - 24px);padding-top:20px}.page-heading{padding:20px 17px}.admin-tabs{top:64px;padding:7px}.admin-tabs button{padding:9px 12px}.user-access-controls{grid-template-columns:1fr}.user-note-field{grid-column:auto}.settings-card,.panel-card{padding:16px}.stat-grid{gap:8px}.stat-card{padding:14px}.header-actions{gap:8px}.header-actions>a{display:none}}
