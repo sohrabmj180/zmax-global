@@ -142,3 +142,38 @@ revoke all on function public.admin_list_users_v2() from public;
 revoke all on function public.admin_save_user_access(uuid, text, text, timestamptz, text) from public;
 grant execute on function public.admin_list_users_v2() to authenticated;
 grant execute on function public.admin_save_user_access(uuid, text, text, timestamptz, text) to authenticated;
+
+
+-- Let a signed-in member view only their own subscription status.
+create or replace function public.get_my_subscription()
+returns table (
+  plan text,
+  subscription_status text,
+  expires_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth
+as $$
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  return query
+  select
+    coalesce(a.plan, 'free')::text,
+    case
+      when a.status = 'active' and a.expires_at is not null and a.expires_at <= now() then 'expired'
+      else coalesce(a.status, 'inactive')
+    end::text,
+    a.expires_at
+  from (select v_user_id as id) as current_user
+  left join public.user_access as a on a.user_id = current_user.id;
+end;
+$$;
+
+revoke all on function public.get_my_subscription() from public;
+grant execute on function public.get_my_subscription() to authenticated;
