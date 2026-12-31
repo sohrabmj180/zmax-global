@@ -5,10 +5,11 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const BOT_ROOT='https://sohrabmj180.github.io/Gold-Signal/';
 const $=id=>document.getElementById(id);
 const configs=[
-{key:'gold',name:'طلا',symbol:'XAUUSD',files:[['signal.json','اردر نقدینگی','M15'],['a2_gold_signal.json','الگوی A','M5']],logs:['liq_log.csv','a2_gold_log.csv'],errors:['error.json','error_a2_gold.json']},
-{key:'us30',name:'داوجونز',symbol:'US30',files:[['a2_us30_signal.json','الگوی A','M5']],logs:['a2_us30_log.csv'],errors:['error_a2_us30.json']},
-{key:'nas100',name:'نزدک ۱۰۰',symbol:'NASDAQ',files:[['a2_nas100_signal.json','الگوی A','M5']],logs:['a2_nas100_log.csv'],errors:['error_a2_nas100.json']},
-{key:'brent',name:'نفت برنت',symbol:'UKOIL',files:[['gann_status.json','استراتژی گن','M5']],logs:['gann_trades.csv'],errors:['error_gann.json'],gann:true}
+{key:'gold',name:'طلا',symbol:'XAUUSD',files:[['a2_gold_signal.json','استراتژی A2','M5']],logs:['a2_gold_log.csv'],errors:['error_a2_gold.json']},
+{key:'us30',name:'داوجونز',symbol:'US30',files:[['a2_us30_signal.json','استراتژی A2','M5']],logs:['a2_us30_log.csv'],errors:['error_a2_us30.json']},
+{key:'nas100',name:'نزدک ۱۰۰',symbol:'NAS100',files:[['a2_nas100_signal.json','استراتژی A2','M5']],logs:['a2_nas100_log.csv'],errors:['error_a2_nas100.json']},
+{key:'brent',name:'نفت برنت',symbol:'BRENT',files:[['a2_brent_signal.json','استراتژی A2','M5']],logs:['a2_brent_log.csv'],errors:['error_a2_brent.json']},
+{key:'btcusd',name:'بیت‌کوین',symbol:'BTCUSD',files:[['a2_btcusd_signal.json','استراتژی A2','M5']],logs:['a2_btcusd_log.csv'],errors:['error_a2_btcusd.json']}
 ];
 let user=null,markets=[],marketFeed=null,adminUsers=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,11 +23,12 @@ async function loadBot(c){const [docs,logs,errors]=await Promise.all([Promise.al
 function renderBotRow(m){return '<div class="bot-row"><div class="bot-main"><b>'+esc(m.config.symbol)+' · '+esc(m.config.name)+'</b><small>'+esc(m.detail)+'</small></div><span class="status-pill '+m.status+'">'+esc(m.label)+'</span></div>';}
 function renderBotCard(m){const log=m.logs;const counts=[['سوابق',log.length],['ورودها',log.filter(x=>x.entry_time_utc).length],['حد ضرر',log.filter(x=>x.status==='SL').length],['TP1',log.filter(x=>+(x.tp_hit||0)>=1).length],['TP2',log.filter(x=>+(x.tp_hit||0)>=2).length],['TP3',log.filter(x=>+(x.tp_hit||0)>=3).length]];return '<article class="bot-detail-card"><div class="detail-top"><b>'+esc(m.config.symbol)+' · '+esc(m.config.name)+'</b><span class="status-pill '+m.status+'">'+esc(m.label)+'</span></div><p class="detail-meta">'+esc(m.detail)+'<br>آخرین خروجی: '+dateText(m.latest?.generated_at)+'</p><div class="detail-stats">'+counts.map(x=>'<span>'+x[0]+'<b>'+x[1].toLocaleString('fa-IR')+'</b></span>').join('')+'</div></article>';}
 function renderSignal(s,m){const sell=s.side==='SELL';return '<div class="signal-row"><div class="signal-row-top"><b>'+esc(m.config.symbol)+' · '+(sell?'فروش':'خرید')+'</b><span class="status-pill '+(s.status==='PENDING'?'warn':'ok')+'">'+(s.status==='PENDING'?'در انتظار ورود':'ورود فعال')+'</span></div><div class="signal-prices"><span>ورود <b>'+fmt(s.order)+'</b></span><span>SL <b class="sell">'+fmt(s.sl)+'</b></span><span>TPها <b>'+esc((s.tps||[]).map(fmt).join(' / ')||'—')+'</b></span></div><small class="detail-meta">'+esc(s.source||'')+' · '+esc(s.timeframe||'')+' · '+dateText(s.created||s.entry_time)+'</small></div>';}
+function localDateValue(v){if(!v)return '';const d=new Date(v);if(!Number.isFinite(d.getTime()))return '';return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
 function renderUsers(){
  const q=($('userSearch')?.value||'').trim().toLowerCase();
  const filtered=adminUsers.filter(u=>(u.email||'').toLowerCase().includes(q));
  $('userCount').textContent=filtered.length.toLocaleString('fa-IR')+' کاربر';
- $('userList').innerHTML=filtered.length?filtered.map(u=>'<article class="user-row"><div class="user-row-main"><b>'+esc(u.email||'بدون ایمیل')+'</b><small>عضویت: '+dateText(u.created_at)+' · آخرین ورود: '+dateText(u.last_sign_in_at)+'</small></div><span class="status-pill '+(u.app_role==='admin'?'ok':'warn')+'">'+(u.app_role==='admin'?'مدیر':'کاربر')+'</span></article>').join(''):'<div class="empty">کاربری با این مشخصات پیدا نشد.</div>';
+ $('userList').innerHTML=filtered.length?filtered.map(u=>'<article class="user-row user-access-row" data-user-id="'+esc(u.id)+'"><div class="user-row-main"><b>'+esc(u.email||'بدون ایمیل')+'</b><small>عضویت: '+dateText(u.created_at)+' · آخرین ورود: '+dateText(u.last_sign_in_at)+'</small><small>نقش: '+(u.app_role==='admin'?'مدیر':'کاربر')+' · طرح فعلی: '+(u.plan==='vip'?'VIP':'رایگان')+' · وضعیت: '+(u.subscription_status==='active'?'فعال':u.subscription_status==='cancelled'?'لغوشده':'غیرفعال')+'</small></div><div class="user-access-controls"><label>نوع اشتراک<select class="user-plan"><option value="free" '+(u.plan==='free'?'selected':'')+'>رایگان</option><option value="vip" '+(u.plan==='vip'?'selected':'')+'>VIP</option></select></label><label>وضعیت<select class="user-sub-status"><option value="active" '+(u.subscription_status==='active'?'selected':'')+'>فعال</option><option value="inactive" '+(u.subscription_status!=='active'&&u.subscription_status!=='cancelled'?'selected':'')+'>غیرفعال</option><option value="cancelled" '+(u.subscription_status==='cancelled'?'selected':'')+'>لغوشده</option></select></label><label>پایان اشتراک<input class="user-expiry" type="datetime-local" value="'+esc(localDateValue(u.expires_at))+'"></label><label class="user-note-field">یادداشت<input class="user-note" maxlength="300" value="'+esc(u.note||'')+'" placeholder="یادداشت داخلی مدیر"></label><button class="refresh-btn save-user-access" type="button">ذخیره دسترسی</button><span class="user-save-message" role="status"></span></div></article>').join(''):'<div class="empty">کاربری با این مشخصات پیدا نشد.</div>';
 }
 
 let siteSettingsLoaded=false;
@@ -62,9 +64,9 @@ async function loadUsers(){
  if(!user)return;
  $('userMessage').textContent='در حال دریافت فهرست کاربران...';
  $('userList').innerHTML='<div class="loading">در حال بارگذاری...</div>';
- const {data,error}=await supabase.rpc('admin_list_users');
+ const {data,error}=await supabase.rpc('admin_list_users_v2');
  if(error){
-  $('userMessage').textContent='اتصال فهرست کاربران هنوز راه‌اندازی نشده است. فایل supabase/admin-users-setup.sql را یک‌بار در SQL Editor اجرا کن. ('+error.message+')';
+  $('userMessage').textContent='اتصال فهرست کاربران هنوز راه‌اندازی نشده است. فایل supabase/admin-users-setup.sql را در SQL Editor اجرا کن. ('+error.message+')';
   $('userList').innerHTML='<div class="empty">فهرست کاربران هنوز فعال نشده است.</div>';
   $('userCount').textContent='—';
   return;
@@ -72,6 +74,26 @@ async function loadUsers(){
  adminUsers=Array.isArray(data)?data:[];
  $('userMessage').textContent='فهرست کاربران با موفقیت دریافت شد.';
  renderUsers();
+}
+
+async function saveUserAccess(card){
+ if(!user||!card)return;
+ const btn=card.querySelector('.save-user-access'),msg=card.querySelector('.user-save-message');
+ const expiry=card.querySelector('.user-expiry').value;
+ const payload={
+  p_user_id:card.dataset.userId,
+  p_plan:card.querySelector('.user-plan').value,
+  p_status:card.querySelector('.user-sub-status').value,
+  p_expires_at:expiry?new Date(expiry).toISOString():null,
+  p_note:card.querySelector('.user-note').value.trim()
+ };
+ btn.disabled=true;msg.textContent='در حال ذخیره...';
+ const {error}=await supabase.rpc('admin_save_user_access',payload);
+ btn.disabled=false;
+ if(error){msg.textContent='خطا: '+error.message;return;}
+ msg.textContent='ذخیره شد.';
+ const target=adminUsers.find(x=>x.id===payload.p_user_id);
+ if(target){target.plan=payload.p_plan;target.subscription_status=payload.p_status;target.expires_at=payload.p_expires_at;target.note=payload.p_note;}
 }
 
 function getHistoryRows(){
@@ -129,7 +151,8 @@ function showDenied(){$('loginPanel').hidden=true;$('deniedPanel').hidden=false;
 async function authorize(session){const u=session?.user;if(!u){showLogin();return;}if(u.app_metadata?.role!=='admin'){user=null;showDenied();return;}user=u;$('loginPanel').hidden=true;$('deniedPanel').hidden=true;$('adminApp').hidden=false;$('logoutBtn').hidden=false;$('adminUserEmail').textContent=u.email||'مدیر';$('connectionState').textContent='دسترسی مدیر تأیید شد';$('connectionState').className='connection-state online';await refresh();}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginMessage').textContent='در حال بررسی حساب...';try{const {data,error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value.trim(),password:$('adminPassword').value});if(error)throw error;await authorize(data.session);}catch(err){$('loginMessage').textContent=err.message||'ورود ناموفق بود.';}finally{$('loginBtn').disabled=false;}});
 async function logout(){user=null;await supabase.auth.signOut();showLogin('از حساب خارج شدی.');}
-$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);$('saveSiteSettings').addEventListener('click',saveSiteSettings);
+$('logoutBtn').addEventListener('click',logout);$('deniedLogout').addEventListener('click',logout);$('refreshAll').addEventListener('click',refresh);$('refreshUsers').addEventListener('click',loadUsers);$('userSearch').addEventListener('input',renderUsers);
+$('userList').addEventListener('click',e=>{const btn=e.target.closest('.save-user-access');if(btn)saveUserAccess(btn.closest('[data-user-id]'));});$('historySearch').addEventListener('input',renderSignalHistory);$('historyPeriod').addEventListener('change',renderSignalHistory);$('historyStatus').addEventListener('change',renderSignalHistory);$('exportHistory').addEventListener('click',exportSignalHistory);$('saveSiteSettings').addEventListener('click',saveSiteSettings);
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab-panel').forEach(x=>x.hidden=x.id!=='tab-'+b.dataset.tab);if(b.dataset.tab==='users'&&user&&!adminUsers.length)loadUsers();if(b.dataset.tab==='settings'&&user&&!siteSettingsLoaded)loadSiteSettings();}));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
