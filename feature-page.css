@@ -162,3 +162,9 @@ body[data-feature="signals"] .feature-disclaimer,body[data-feature="dashboard"] 
  body[data-feature="dashboard"] .dashboard-overview{height:500px}
  .dashboard-live-tag{font-size:10px}
 }
+
+
+.dashboard-quick-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dashboard-quick-card,.dashboard-quick-card:nth-child(-n+4),.dashboard-quick-card:nth-child(5){grid-column:auto}
+@media(max-width:1024px){.dashboard-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-quick-card,.dashboard-quick-card:nth-child(-n+4),.dashboard-quick-card:nth-child(5){grid-column:auto!important}}
+@media(max-width:600px){.dashboard-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-quick-card,.dashboard-quick-card:nth-child(-n+4),.dashboard-quick-card:nth-child(5){grid-column:auto!important}}
