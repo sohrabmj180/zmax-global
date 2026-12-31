@@ -79,7 +79,7 @@ begin
     u.last_sign_in_at,
     coalesce(u.raw_app_meta_data ->> 'role', 'user')::text,
     coalesce(a.plan, 'free')::text,
-    coalesce(a.status, 'inactive')::text,
+    case when a.status = 'active' and a.expires_at is not null and a.expires_at <= now() then 'expired' else coalesce(a.status, 'inactive') end::text,
     a.expires_at,
     coalesce(a.note, '')::text
   from auth.users as u
