@@ -41,7 +41,7 @@ grant execute on function public.admin_list_users() to authenticated;
 create table if not exists public.user_access (
   user_id uuid primary key references auth.users(id) on delete cascade,
   plan text not null default 'free' check (plan in ('free', 'vip')),
-  status text not null default 'inactive' check (status in ('active', 'inactive', 'cancelled')),
+  status text not null default 'active' check (status in ('active', 'inactive', 'cancelled')),
   expires_at timestamptz,
   note text not null default '',
   updated_at timestamptz not null default now()
@@ -79,7 +79,7 @@ begin
     u.last_sign_in_at,
     coalesce(u.raw_app_meta_data ->> 'role', 'user')::text,
     coalesce(a.plan, 'free')::text,
-    case when a.status = 'active' and a.expires_at is not null and a.expires_at <= now() then 'expired' else coalesce(a.status, 'inactive') end::text,
+    case when a.status = 'active' and a.expires_at is not null and a.expires_at <= now() then 'expired' else coalesce(a.status, 'active') end::text,
     a.expires_at,
     coalesce(a.note, '')::text
   from auth.users as u
