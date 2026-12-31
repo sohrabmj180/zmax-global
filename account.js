@@ -1,7 +1,7 @@
 (() => {
  const client=window.zmaxSupabase;if(!client)return;
  const first=document.getElementById('firstName'),last=document.getElementById('lastName'),email=document.getElementById('email'),status=document.getElementById('status'),logout=document.getElementById('logout');
- client.auth.getUser().then(({data,error})=>{if(error||!data?.user){location.replace('login.html?next=account.html');return;}const user=data.user,meta=user.user_metadata||{};const full=(meta.full_name||meta.name||'').trim().split(/\\s+/);first.textContent=meta.first_name||meta.given_name||full[0]||'ثبت نشده';last.textContent=meta.last_name||meta.family_name||full.slice(1).join(' ')||'ثبت نشده';email.textContent=user.email||'—';
+ client.auth.getUser().then(async ({data,error})=>{if(error||!data?.user){location.replace('login.html?next=account.html');return;}const user=data.user,meta=user.user_metadata||{};const full=(meta.full_name||meta.name||'').trim().split(/\\s+/);first.textContent=meta.first_name||meta.given_name||full[0]||'ثبت نشده';last.textContent=meta.last_name||meta.family_name||full.slice(1).join(' ')||'ثبت نشده';email.textContent=user.email||'—';
   const plan=document.getElementById('memberPlan'),subStatus=document.getElementById('memberStatus'),expiry=document.getElementById('memberExpiry');
   if(plan&&subStatus&&expiry){
    const {data:rows,error:subError}=await client.rpc('get_my_subscription');
