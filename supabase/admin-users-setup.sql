@@ -170,8 +170,8 @@ begin
       else coalesce(a.status, 'inactive')
     end::text,
     a.expires_at
-  from (select v_user_id as id) as current_user
-  left join public.user_access as a on a.user_id = current_user.id;
+  from (select v_user_id as id) as signed_in
+  left join public.user_access as a on a.user_id = signed_in.id;
 end;
 $$;
 
